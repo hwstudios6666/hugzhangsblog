@@ -1,0 +1,255 @@
+/* NovaOS · 网页 Linux 桌面 — 真 X11 全屏画布 + 快速模式外壳 */
+:root{
+  --gnome-bg:#1b2b3a;
+  --gnome-accent:#3584e4;
+  --gnome-accent-2:#62a0ea;
+  --panel:#242f3d;
+  --panel-2:#2d3a49;
+  --line:#3a4859;
+  --line-soft:#33404f;
+  --text:#f2f5f8;
+  --text-dim:#b6c2cf;
+  --text-faint:#8b9bab;
+  --green:#57e389;
+  --amber:#f8c252;
+  --red:#ff6b6b;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--gnome-bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ============ 开机动画 · 绿色终端奇观 ============ */
+.boot-screen{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  background:#010603;
+  font-family:"Lucida Console","Lucida Sans Typewriter",Consolas,"Courier New",monospace;
+  color:#33ff66;
+  transition:opacity .7s ease;
+}
+.boot-screen.out{opacity:0;pointer-events:none}
+/* CRT 扫描线 + 暗角 */
+.crt-overlay{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 3px,rgba(0,0,0,.16) 4px,rgba(0,0,0,.16) 5px),
+  radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.6) 100%);
+}
+
+.boot-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;z-index:2}
+/* 阶段1:内核日志 */
+.boot-kernel{align-items:flex-start;justify-content:flex-start;padding:5vh 8vw;overflow:hidden}
+.kernel-log{font-size:clamp(11px,1.15vw,15px);line-height:1.55;white-space:pre;text-shadow:0 0 6px rgba(51,255,102,.6);width:100%}
+.kernel-log .kl-line{opacity:0;animation:kl-in .12s forwards}
+.kernel-log .kl-line.err{color:#ff5f5f;text-shadow:0 0 6px rgba(255,80,80,.4)}
+.kernel-log .ok{color:#7dffab}
+.kernel-log .warn{color:#c8ff3d}
+@keyframes kl-in{to{opacity:1}}
+/* 阶段2:ASCII LOGO */
+.boot-ascii{font-size:clamp(7px,1.05vw,15px);line-height:1.2;color:#33ff66;text-shadow:0 0 3px rgba(51,255,102,.5);margin:0;white-space:pre;font-family:inherit;letter-spacing:0}
+.boot-ascii-small{font-size:clamp(9px,1.5vw,20px);line-height:1.25;color:#33ff66;text-shadow:0 0 4px rgba(51,255,102,.5);margin:0 0 24px;white-space:pre;font-family:inherit}
+.boot-powered{font-size:clamp(16px,2.4vw,30px);letter-spacing:6px;margin-top:22px;text-shadow:0 0 12px rgba(51,255,102,.7);min-height:1.4em}
+.boot-powered::after{content:"_";animation:blink 1s steps(1) infinite}
+.boot-tagline{font-size:clamp(10px,1vw,13px);letter-spacing:2px;color:#1f9e46;margin-top:12px}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+/* 阶段3:作者署名 */
+.boot-author .author-line{font-size:clamp(11px,1.1vw,14px);letter-spacing:5px;color:#1f9e46;margin-bottom:6px}
+.boot-author .author-name{font-size:clamp(24px,4vw,52px);letter-spacing:4px;text-shadow:0 0 16px rgba(51,255,102,.9);min-height:1.3em}
+.boot-author .author-handle{font-size:.6em;color:#7dffab}
+.boot-author .author-sub{font-size:clamp(10px,1vw,13px);letter-spacing:2px;color:#1f9e46;margin-top:20px}
+.boot-hint{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font-size:11px;letter-spacing:2px;color:#12632c;z-index:2}
+/* 打字机光标 */
+.typing::after{content:"█";animation:blink .7s steps(1) infinite;margin-left:2px}
+
+/* ============ 真 X11 全屏画布 ============ */
+.real-screen{
+  position:fixed;inset:0;z-index:10;background:#000;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.real-screen canvas{
+  width:100%;height:100%;object-fit:contain;display:block;
+  image-rendering:auto;outline:none;
+}
+.real-screen.locked{cursor:none}
+body.real-desktop .gnome-topbar,
+body.real-desktop .dock,
+body.real-desktop .desktop-icons,
+body.real-desktop .windows-layer,
+body.real-desktop .power-menu,
+body.real-desktop .activities,
+body.real-desktop .toast{display:none!important}
+
+/* ============ 桌面(快速模式) ============ */
+.desktop{position:fixed;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 75% 15%,rgba(88,150,200,.30) 0%,transparent 50%),
+    radial-gradient(ellipse at 20% 85%,rgba(120,90,180,.25) 0%,transparent 55%),
+    linear-gradient(140deg,#203a54 0%,#1b2b3a 45%,#15212e 100%);
+}
+.wallpaper-glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 60% 55%,rgba(255,255,255,.04),transparent 35%)}
+
+/* 顶栏 */
+.gnome-topbar{
+  position:absolute;top:0;left:0;right:0;height:32px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(12,20,29,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;
+}
+.tb-left,.tb-center,.tb-right{display:flex;align-items:center;gap:12px}
+.tb-center{position:absolute;left:50%;transform:translateX(-50%);gap:10px}
+.tb-activities{background:transparent;border:0;color:var(--text);font-weight:600;padding:4px 10px;border-radius:6px;letter-spacing:.5px}
+.tb-activities:hover,.tb-activities.on{background:rgba(255,255,255,.12)}
+.tb-clock{font-weight:600;font-variant-numeric:tabular-nums}
+.tb-date{color:var(--text-dim);font-size:12px}
+.tb-status{display:inline-flex;color:var(--text-dim)}
+.tb-status.on{color:var(--green)}
+.tb-menu-btn{background:transparent;border:0;color:var(--text-dim);font-size:13px;padding:4px 6px;border-radius:5px}
+.tb-menu-btn:hover{background:rgba(255,255,255,.12);color:var(--text)}
+
+/* Dock */
+.dock{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:55;
+  display:flex;flex-direction:column;gap:8px;padding:10px 8px;
+  background:rgba(30,42,56,.72);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.09);border-radius:18px;
+}
+.dock-item{
+  position:relative;width:46px;height:46px;display:grid;place-items:center;
+  background:transparent;border:0;border-radius:12px;color:var(--text);
+  transition:transform .16s ease,background .16s ease;font-size:23px;
+}
+.dock-item:hover{transform:scale(1.12);background:rgba(255,255,255,.1)}
+.dock-item.running::after{content:"";position:absolute;bottom:-4px;width:5px;height:5px;border-radius:50%;background:var(--gnome-accent-2)}
+.dock-item.active{background:rgba(255,255,255,.14)}
+.dock-sep{height:1px;background:rgba(255,255,255,.12);margin:2px 6px}
+
+/* 桌面图标 */
+.desktop-icons{
+  position:absolute;right:18px;top:52px;z-index:20;
+  display:flex;flex-direction:column;gap:6px;
+}
+.desk-icon{
+  width:88px;padding:9px 4px 7px;background:transparent;border:1px solid transparent;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text);
+  font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.8);transition:background .15s;
+}
+.desk-icon:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
+.desk-ico{font-size:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+
+/* 窗口 */
+.windows-layer{position:absolute;inset:32px 0 0 0;z-index:30;pointer-events:none}
+.window{
+  position:absolute;pointer-events:auto;display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden;min-width:320px;min-height:220px;
+  animation:win-in .18s ease;
+}
+@keyframes win-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.window.minimized{display:none}
+.window.maximized{left:8px!important;top:8px!important;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;border-radius:10px}
+.window.focused{border-color:rgba(255,255,255,.2)}
+.win-bar{
+  height:38px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;
+  background:var(--panel-2);border-bottom:1px solid var(--line);cursor:default;user-select:none;
+}
+.win-title{font-size:13px;font-weight:600;flex:1;display:flex;align-items:center;gap:8px}
+.win-title .wt-ico{font-size:15px}
+.win-ctrls{display:flex;gap:6px}
+.win-btn{width:20px;height:20px;border-radius:50%;border:0;display:grid;place-items:center;font-size:12px;line-height:1;color:#1c2530}
+.win-min{background:var(--amber)}
+.win-max{background:var(--green)}
+.win-close{background:var(--red)}
+.win-btn:hover{filter:brightness(1.15)}
+.win-body{flex:1;overflow:auto;min-height:0}
+
+/* 终端窗口内容 */
+.term-toolbar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0f1720;border-bottom:1px solid var(--line-soft);font-size:10.5px;color:var(--text-faint);font-family:var(--mono);letter-spacing:.5px}
+.term-leds{display:flex;gap:6px}
+.led{width:8px;height:8px;border-radius:50%;background:#2b3745;border:1px solid #354454}
+.led-power.on{background:var(--green);border-color:var(--green);box-shadow:0 0 7px var(--green)}
+.led-hdd.on{background:var(--amber);border-color:var(--amber);box-shadow:0 0 7px var(--amber)}
+.led-net.on{background:var(--gnome-accent-2);border-color:var(--gnome-accent-2);box-shadow:0 0 7px var(--gnome-accent-2)}
+.term-screen-frame{position:relative;background:#000;flex:1;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.screen-container{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;outline:none}
+.screen-container canvas{display:block;max-width:100%;max-height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.term-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0e141c,#06090d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;font-size:13px;color:var(--text-dim)}
+.spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--gnome-accent-2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress{height:5px;width:220px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--gnome-accent-2);transition:width .3s ease;border-radius:3px}
+.term-quick{height:36px;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:0 8px;background:#0f1720;border-top:1px solid var(--line-soft);overflow-x:auto}
+.cmd-chip{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:5px;border:1px solid var(--line);background:#16202b;color:var(--text-dim);white-space:nowrap}
+.cmd-chip:hover:not(:disabled){border-color:var(--gnome-accent);color:var(--text)}
+.cmd-chip:disabled{opacity:.4;cursor:not-allowed}
+
+/* 通用应用内容样式 */
+.app-pad{padding:20px 22px;line-height:1.75;color:var(--text-dim)}
+.app-pad h2{color:var(--text);font-size:18px;font-weight:600;margin:0 0 4px}
+.app-pad .subtitle{color:var(--gnome-accent-2);font-size:12px;margin-bottom:18px}
+.app-pad h3{color:var(--text);font-size:14px;margin:18px 0 8px}
+.app-pad p{margin:0 0 12px;font-size:13px}
+.app-pad b{color:var(--text)}
+.app-pad ul{margin:0 0 12px;padding-left:20px;font-size:13px}
+.app-pad li{margin-bottom:6px}
+.app-pad code{font-family:var(--mono);font-size:12px;background:#0d141c;border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--gnome-accent-2)}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0 18px}
+.app-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:#1a2532;color:var(--text);font-size:12px;transition:all .15s}
+.app-tile:hover:not(:disabled){border-color:var(--gnome-accent);background:#20344a;transform:translateY(-2px)}
+.app-tile:disabled{opacity:.45;cursor:not-allowed}
+.app-tile .app-ico{font-size:26px}
+.net-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;background:#1a2532;color:var(--text-faint);margin-left:8px}
+.net-badge.ready{background:rgba(87,227,137,.16);color:var(--green)}
+.ascii-pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;color:#c3d6e8;white-space:pre;overflow:auto;background:#0d141c;border:1px solid var(--line);border-radius:8px;padding:14px}
+.info-card{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.info-card span{color:var(--text-dim)}
+.info-card b{color:var(--text);font-weight:500;font-family:var(--mono)}
+.save-row{display:flex;gap:8px;margin:14px 0}
+.save-row .btn{flex:1}
+.quota-bar{height:6px;background:#0d141c;border-radius:3px;overflow:hidden;margin:12px 0 6px}
+.quota-fill{height:100%;width:0;background:var(--gnome-accent-2);border-radius:3px;transition:width .3s}
+.callout{margin:14px 0;padding:12px 14px;background:rgba(53,132,228,.08);border-left:3px solid var(--gnome-accent);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.7}
+
+/* 按钮 */
+.btn{border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:8px 14px;border-radius:8px;font-size:13px;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#37485c;border-color:var(--gnome-accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--gnome-accent);border-color:var(--gnome-accent);color:#fff;font-weight:600}
+.btn-primary:hover:not(:disabled){background:var(--gnome-accent-2)}
+.btn-danger{background:rgba(255,107,107,.14);border-color:var(--red);color:var(--red)}
+
+/* 系统菜单 */
+.power-menu{position:absolute;right:14px;top:38px;z-index:80;width:210px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.pm-head{padding:6px 10px 8px;font-size:12px;color:var(--text-faint);font-weight:600;letter-spacing:.5px}
+.pm-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;background:transparent;border:0;color:var(--text);border-radius:7px;font-size:13px;text-align:left}
+.pm-item:hover{background:rgba(255,255,255,.08)}
+.pm-item span{font-size:15px;width:18px;text-align:center;color:var(--gnome-accent-2)}
+.pm-item.pm-danger span,.pm-item.pm-danger{color:var(--red)}
+.pm-sep{height:1px;background:var(--line-soft);margin:6px 4px}
+
+/* 活动总览 */
+.activities{position:absolute;inset:0;z-index:70;background:rgba(10,18,26,.82);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;padding-top:60px}
+.act-search input{width:min(440px,80vw);padding:11px 16px;border-radius:24px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;outline:none;text-align:center}
+.act-search input:focus{border-color:var(--gnome-accent)}
+.act-section-title{color:var(--text-dim);font-size:12px;letter-spacing:1px;margin:26px 0 14px;text-transform:uppercase}
+.act-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px;width:min(700px,90vw)}
+.act-app{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:12px;color:var(--text);font-size:12px;background:transparent;border:0;transition:background .15s}
+.act-app:hover{background:rgba(255,255,255,.1)}
+.act-app .aa-ico{font-size:38px;width:60px;height:60px;display:grid;place-items:center;background:var(--panel-2);border-radius:14px}
+.act-hint{margin-top:auto;margin-bottom:28px;font-size:12px;color:var(--text-faint)}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;background:var(--panel);border:1px solid var(--line);padding:10px 18px;border-radius:9px;font-size:13px;box-shadow:var(--shadow);max-width:86vw;text-align:center}
+.toast.ok{border-color:rgba(87,227,137,.5);color:var(--green)}
+.toast.err{border-color:rgba(255,107,107,.5);color:var(--red)}
+
+/* 响应式 */
+@media (max-width:700px){
+  .dock{left:5px;padding:7px 5px;gap:5px}
+  .dock-item{width:40px;height:40px;font-size:20px}
+  .desktop-icons{display:none}
+  .tb-date{display:none}
+  .window{border-radius:10px}
+}

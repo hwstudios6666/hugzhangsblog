@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>noteOS - 恐怖代码解谜游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #0c0c1d;
+            color: #00ff41;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 40, 15, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 60, 20, 0.2) 0%, transparent 20%),
+                linear-gradient(to bottom, #0c0c1d, #050515);
+        }
+        
+        /* 开场动画容器 */
+        .intro-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .studio-logo {
+            text-align: center;
+            animation: fadeInOut 6s forwards;
+        }
+        
+        .studio-name {
+            font-size: 3.5rem;
+            color: #00ff41;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .tagline {
+            font-size: 1.4rem;
+            color: #00cc55;
+            opacity: 0.8;
+        }
+        
+        /* 加载界面 */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .system-name {
+            font-size: 2.8rem;
+            color: #00ff41;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+        
+        .loading-bar-container {
+            width: 500px;
+            height: 35px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #003b15, #00ff41);
+            transition: width 0.2s;
+        }
+        
+        .loading-status {
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .loading-text {
+            color: #00aa44;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        /* 开始菜单界面 */
+        .start-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a0a1a, #050510);
+            z-index: 8000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .title {
+            font-size: 5rem;
+            color: #00ff41;
+            text-shadow: 0 0 25px rgba(0, 255, 65, 0.8);
+            margin-bottom: 50px;
+            letter-spacing: 8px;
+            animation: glitch-text 3s infinite;
+        }
+        
+        .start-button {
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 1.8rem;
+            padding: 18px 60px;
+            margin: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+        
+        .start-button:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .start-button:hover::before {
+            left: 100%;
+        }
+        
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+        
+        .menu-option {
+            color: #00cc55;
+            margin: 15px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+            padding: 8px 20px;
+        }
+        
+        .menu-option:hover {
+            color: #00ff41;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+            background: rgba(0, 40, 15, 0.2);
+            border-radius: 4px;
+        }
+        
+        .warning {
+            position: absolute;
+            bottom: 30px;
+            color: #ff5555;
+            font-size: 1rem;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            animation: blink-warning 2s infinite;
+        }
+        
+        .made-by {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: #00aa44;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* 存档选择界面 */
+        .save-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a0a1a, #050510);
+            z-index: 7000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .save-title {
+            font-size: 2.5rem;
+            color: #00ff41;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+        
+        .save-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+            gap: 20px;
+        }
+        
+        .save-slot {
+            width: 200px;
+            height: 150px;
+            background: rgba(10, 20, 30, 0.7);
+            border: 1px solid #00ff41;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .save-slot:hover {
+            background: rgba(0, 40, 15, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .save-slot.empty {
+            background: rgba(20, 20, 30, 0.5);
+            border: 1px dashed #00aa44;
+        }
+        
+        .save-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #00ff41;
+        }
+        
+        .save-name {
+            font-size: 1.2rem;
+            color: #00cc55;
+            margin-bottom: 5px;
+        }
+        
+        .save-date {
+            font-size: 0.8rem;
+            color: #00aa44;
+        }
+        
+        .save-action {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #00ff41;
+        }
+        
+        .new-save-btn {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px 30px;
+            margin-top: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .new-save-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        /* 主游戏界面 */
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(12, 12, 29, 0.1) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        
+        .glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="%230c0c1d" opacity="0.9"/></svg>');
+            opacity: 0.1;
+            animation: glitch 15s infinite;
+            pointer-events: none;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            height: 90vh;
+            background: rgba(10, 10, 25, 0.85);
+            border: 1px solid #00ff41;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            display: none;
+            margin: 5vh auto;
+        }
+        
+        .header {
+            padding: 15px;
+            background: rgba(5, 5, 15, 0.9);
+            border-bottom: 1px solid #00ff41;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #00ff41;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.7);
+            animation: glitch-text 4s infinite;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background: rgba(8, 8, 20, 0.9);
+            border-right: 1px solid #00ff41;
+            padding: 15px 0;
+        }
+        
+        .app-list {
+            list-style: none;
+        }
+        
+        .app-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+        
+        .app-item:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .app-item.active {
+            background: rgba(0, 255, 65, 0.15);
+            border-left: 3px solid #00ff41;
+        }
+        
+        .app-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .app-window {
+            display: none;
+        }
+        
+        .app-window.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        /* 恐怖元素 */
+        .jumpscare {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 5000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .jumpscare-content {
+            text-align: center;
+            color: #ff0000;
+            font-size: 4rem;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            animation: pulse 0.5s infinite;
+        }
+        
+        .terror-window {
+            position: fixed;
+            border: 2px solid #ff0000;
+            background: #000;
+            z-index: 4000;
+            display: none;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            width: 400px;
+            height: 300px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .terror-content {
+            padding: 20px;
+            color: #ff5555;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .terror-title {
+            color: #ff0000;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+        
+        .terror-button {

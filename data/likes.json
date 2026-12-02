@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "真实点赞记录。首次点赞时浏览器会让你选择本文件，之后每次点赞直接写回这里。没有预置基数，计数从 0 开始。",
+  "updated": null,
+  "items": {
+    "zhiqiang": [],
+    "green-earth": [],
+    "schoolwars": [],
+    "tools": [],
+    "noteos": [],
+    "console": []
+  }
+}

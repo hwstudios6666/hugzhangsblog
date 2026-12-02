@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071019"/>
+      <stop offset="1" stop-color="#10202e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg2)"/>
+  <g stroke="#16324a" stroke-width="1">
+    <path d="M0 40h640M0 80h640M0 120h640M0 160h640M0 200h640M0 240h640M0 280h640M0 320h640"/>
+    <path d="M40 0v360M80 0v360M120 0v360M160 0v360M200 0v360M240 0v360M280 0v360M320 0v360M360 0v360M400 0v360M440 0v360M480 0v360M520 0v360M560 0v360M600 0v360"/>
+  </g>
+  <rect x="58" y="54" width="524" height="252" rx="8" fill="#0b1522" stroke="#2f4d68" stroke-width="2"/>
+  <rect x="58" y="54" width="524" height="34" rx="8" fill="#152b3f"/>
+  <rect x="58" y="82" width="524" height="6" fill="#152b3f"/>
+  <text x="82" y="77" font-family="Consolas, monospace" font-size="15" fill="#9fc5e8">soundboard.py</text>
+  <g fill="#4ea8ff">
+    <rect x="86" y="150" width="12" height="60"/><rect x="108" y="126" width="12" height="108"/>
+    <rect x="130" y="164" width="12" height="32"/><rect x="152" y="112" width="12" height="136"/>
+    <rect x="174" y="142" width="12" height="76"/><rect x="196" y="132" width="12" height="96"/>
+    <rect x="218" y="168" width="12" height="24"/><rect x="240" y="120" width="12" height="120"/>
+    <rect x="262" y="154" width="12" height="56"/><rect x="284" y="138" width="12" height="88"/>
+    <rect x="306" y="170" width="12" height="20"/><rect x="328" y="128" width="12" height="104"/>
+  </g>
+  <g fill="#00d6c2" opacity="0.85">
+    <rect x="370" y="116" width="80" height="40" rx="5"/><rect x="462" y="116" width="80" height="40" rx="5"/>
+    <rect x="370" y="170" width="80" height="40" rx="5"/><rect x="462" y="170" width="80" height="40" rx="5"/>
+  </g>
+  <g font-family="Consolas, monospace" font-size="14" fill="#08131e" font-weight="700">
+    <text x="388" y="142">PLAY</text><text x="480" y="142">ADD</text>
+    <text x="388" y="196">EDIT</text><text x="480" y="196">MUTE</text>
+  </g>
+  <text x="86" y="270" font-family="Consolas, monospace" font-size="13" fill="#55799b">PYQT6 / TRAY / DRAGGABLE / LOCAL CONFIG</text>
+</svg>

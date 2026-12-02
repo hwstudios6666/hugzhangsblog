@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b2b3a">
+<title>NovaOS · 网页 Linux 桌面</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ 开机启动动画 · 内核加载奇观 ============ -->
+<div id="boot-screen" class="boot-screen">
+  <div class="crt-overlay"></div>
+  <!-- 阶段1:内核日志滚动 -->
+  <div id="boot-stage-kernel" class="boot-stage boot-kernel">
+    <div id="kernel-log" class="kernel-log"></div>
+  </div>
+  <!-- 阶段2:ASCII 艺术 LOGO + Powered by Linux -->
+  <div id="boot-stage-logo" class="boot-stage boot-logo" hidden>
+    <pre id="boot-ascii" class="boot-ascii"></pre>
+    <div class="boot-powered" id="boot-powered">Powered by Linux</div>
+    <div class="boot-tagline">A real Linux running in your browser</div>
+  </div>
+  <!-- 阶段3:作者署名 -->
+  <div id="boot-stage-author" class="boot-stage boot-author" hidden>
+    <pre class="boot-ascii-small">
+  ██████╗ █████╗ ███╗   ███╗ ███████╗
+ ██╔════╝██╔══██╗████╗ ████║██╔════╝
+ ██║     ███████║██╔████╔██║███████╗
+ ██║     ██╔══██║██║╚██╔╝██║╚════██║
+ ╚██████╗██║  ██║██║ ╚═╝ ██║███████║
+  ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝
+    </pre>
+    <div class="author-line">作者 / AUTHOR</div>
+    <div class="author-name">智宸叫HUG</div>
+    <div class="author-sub">Built with v86 · Powered by Linux</div>
+  </div>
+  <div class="boot-hint" id="boot-hint">NovaOS Boot Sequence v1.0</div>
+</div>
+
+<!-- ============ 真 X11 桌面 ============ -->
+<div id="real-screen" class="real-screen" hidden></div>
+
+<!-- ============ 终端快速模式外壳(默认隐藏) ============ -->
+<div id="desktop" class="desktop" hidden>
+
+  <!-- 壁纸装饰 -->
+  <div class="wallpaper-glow"></div>
+
+  <!-- 顶栏 -->
+  <header class="gnome-topbar">
+    <div class="tb-left">
+      <button id="btn-activities" class="tb-activities" title="活动总览">活动</button>
+    </div>
+    <div class="tb-center">
+      <span id="tb-clock" class="tb-clock">--:--</span>
+      <span id="tb-date" class="tb-date">----/--/--</span>
+    </div>
+    <div class="tb-right">
+      <span id="tb-net" class="tb-status" title="网络">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 8.5a15 15 0 0120 0M5 12a11 11 0 0114 0M8.5 15.5a6 6 0 017 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
+      </span>
+      <span id="tb-power-icon" class="tb-status" title="电源与系统">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v8M7.2 6.3a8 8 0 109.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <button id="btn-power-menu" class="tb-menu-btn" title="系统菜单">▾</button>
+    </div>
+  </header>
+
+  <!-- 左侧 Dock -->
+  <nav id="dock" class="dock" aria-label="应用坞"></nav>
+
+  <!-- 桌面图标 -->
+  <div id="desktop-icons" class="desktop-icons"></div>
+
+  <!-- 窗口层 -->
+  <div id="windows" class="windows-layer"></div>
+
+  <!-- 系统菜单下拉 -->
+  <div id="power-menu" class="power-menu" hidden>
+    <div class="pm-head">系统</div>
+    <button class="pm-item" data-sys="about"><span>ⓘ</span> 关于本机</button>
+    <button class="pm-item" data-sys="help"><span>?</span> 使用指南</button>
+    <div class="pm-sep"></div>
+    <button class="pm-item" data-sys="save"><span>💾</span> 保存存档</button>
+    <button class="pm-item" data-sys="load"><span>↺</span> 读取存档</button>
+    <button class="pm-item" data-sys="restart"><span>⟳</span> 重启系统</button>
+    <button class="pm-item pm-danger" data-sys="shutdown"><span>⏻</span> 关机</button>
+  </div>
+
+  <!-- 活动总览 -->
+  <div id="activities" class="activities" hidden>
+    <div class="act-search"><input id="act-search-input" type="text" placeholder="搜索应用…" autocomplete="off"></div>
+    <div class="act-section-title">所有应用</div>
+    <div id="act-apps" class="act-apps"></div>
+    <div class="act-hint">按 Esc 退出总览 · 点击图标打开应用</div>
+  </div>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<!-- 终端窗口模板内容(JS 会克隆到窗口里) -->
+<template id="tpl-terminal">
+  <div class="term-toolbar">
+    <span class="term-caption">TERMINAL · NovaOS</span>
+    <span class="term-leds">
+      <span class="led led-power" id="led-power" title="电源"></span>
+      <span class="led led-hdd" id="led-hdd" title="磁盘"></span>
+      <span class="led led-net" id="led-net" title="网络"></span>
+    </span>
+  </div>
+  <div class="term-screen-frame">
+    <div id="screen-container" class="screen-container" tabindex="0">
+      <div id="screen-text" style="white-space:pre;font:14px monospace;line-height:14px"></div>
+      <canvas id="screen-canvas" style="display:none"></canvas>
+    </div>
+    <div id="loading-overlay" class="term-overlay" hidden>
+      <div class="spinner"></div>
+      <div id="loading-title">正在启动…</div>
+      <div id="loading-detail">初始化虚拟硬件</div>
+      <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
+    </div>
+  </div>
+  <div class="term-quick">
+    <button class="cmd-chip" data-cmd="ls -l">ls -l</button>
+    <button class="cmd-chip" data-cmd="uname -a">uname -a</button>
+    <button class="cmd-chip" data-cmd="whoami">whoami</button>
+    <button class="cmd-chip" data-cmd="ifconfig">ifconfig</button>
+    <button class="cmd-chip" data-cmd="ps">ps</button>
+    <button class="cmd-chip" data-cmd="clear">clear</button>
+  </div>
+</template>
+
+<script src="js/libv86.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

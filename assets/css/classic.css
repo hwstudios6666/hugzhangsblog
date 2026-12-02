@@ -1,0 +1,429 @@
+/* ============================================================
+   ZC CONSOLE — Windows 95 / NT 经典桌面主题
+   依赖：98.css v0.1.20（MIT，见 assets/vendor/98css/LICENSE）
+   本文件只负责把站点原有的布局变量改成经典系统配色，
+   窗口、标题栏与控件本体由 98.css 提供。
+   ============================================================ */
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  color-scheme: light;
+  --bg: #008080;
+  --bg-2: #008080;
+  --bar: #c0c0c0;
+  --panel: #c0c0c0;
+  --panel-2: #dfdfdf;
+  --line: #808080;
+  --line-soft: #dfdfdf;
+  --text: #000000;
+  --muted: #333333;
+  --dim: #555555;
+  --accent: #000080;
+  --accent-2: #000080;
+  --warn: #804000;
+  --danger: #8b0000;
+  --grid-line: transparent;
+  --radius: 0;
+  --topbar-h: 34px;
+  --taskbar-h: 46px;
+  --mono: "Pixelated MS Sans Serif", "Courier New", monospace;
+  --sans: "Pixelated MS Sans Serif", "MS Sans Serif", Tahoma, "Microsoft YaHei", sans-serif;
+}
+
+html[data-theme="dark"] {
+  --bg: #008080;
+}
+
+html, body {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: #000;
+  -webkit-font-smoothing: none;
+}
+
+body,
+html[data-theme="dark"] body {
+  background: #008080;
+}
+
+html[data-theme="dark"] body {
+  background: #008080;
+}
+
+body::before {
+  background: #008080;
+}
+
+html[data-theme="dark"] body::before {
+  background: #008080;
+}
+
+a { color: #000080; text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { image-rendering: auto; }
+
+/* ---------- 经典凹凸边框 ---------- */
+.raised,
+.window.win,
+.topbar,
+.shortcuts,
+.taskbar,
+.start-menu,
+.stat,
+.terminal,
+.code-block,
+.icon-btn,
+.btn,
+.filter-chip,
+.like-btn,
+.restore-win,
+.to-top,
+.proj-thumb,
+.status,
+.tag {
+  border-radius: 0;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf,
+              inset -2px -2px grey, inset 2px 2px #fff;
+}
+
+/* ---------- 顶栏 / 侧栏 ---------- */
+.topbar {
+  height: var(--topbar-h);
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid #000;
+  background: #c0c0c0;
+  color: #000;
+}
+
+.app-icon {
+  border-radius: 0;
+  background: #000080;
+  color: #fff;
+}
+
+.crumb { color: #000; font-size: 11px; }
+.crumb b { color: #000080; }
+.sys-info { color: #333; gap: 12px; }
+.sys-info .ok { color: #006400; }
+
+.icon-btn {
+  width: 22px;
+  height: 20px;
+  border: 1px solid #808080;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+}
+
+/* UI 样式切换按钮（95 / XP） */
+.ui-toggle {
+  width: auto;
+  min-width: 26px;
+  padding: 0 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #000080;
+  cursor: pointer;
+}
+.ui-toggle:hover { background: #fff; }
+
+.shortcuts {
+  background: #c0c0c0;
+  border-right: 2px solid #fff;
+  color: #000;
+}
+
+.shortcut {
+  border: 1px solid transparent;
+  color: #000;
+}
+.shortcut:hover {
+  background: #000080;
+  color: #fff;
+  text-decoration: none;
+}
+.shortcut .s-ico {
+  border: 1px solid #808080;
+  border-radius: 0;
+  background: #fff;
+  color: #000080;
+}
+.side-label, .side-foot { color: #333; }
+
+/* ---------- 98.css 窗口微调 ---------- */
+.window.win {
+  background: #c0c0c0;
+  padding: 3px;
+  color: #000;
+}
+
+.window.win .title-bar {
+  min-height: 18px;
+  padding: 2px 2px 2px 3px;
+  background: linear-gradient(90deg, #000080, #1084d0);
+}
+
+.window.win .title-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 10px;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.title-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.window.win .w-path {
+  margin-left: 8px;
+  margin-right: 6px;
+  color: #dbeafe;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.window.win .title-bar-controls {
+  gap: 1px;
+  align-items: center;
+}
+
+.window.win .title-bar-controls button {
+  width: 16px;
+  height: 14px;
+  min-width: 16px;
+  min-height: 14px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf;
+}
+
+.window.win .title-bar-controls button:active {
+  box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #dfdfdf;
+}
+
+.window.win .title-bar-controls button[aria-label="Close"] {
+  margin-left: 2px;
+}
+
+.window-body.win-body {
+  margin: 4px;
+  padding: 14px;
+  background: #c0c0c0;
+  color: #000;
+  font-family: var(--sans);
+  font-size: 12px;
+}
+
+.win.collapsed .w-title::after { color: #555; }
+
+/* ---------- 内容区 ---------- */
+.hero h1 { font-weight: 700; }
+.hero h1 em { color: #000080; font-style: normal; }
+.lead { color: #222; }
+
+.terminal,
+.code-block {
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  background: #000;
+  color: #00ff66;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.terminal .cmd { color: #66aaff; }
+.terminal .warn { color: #ffff66; }
+.terminal .cur { color: #fff; }
+.code-block { color: #b9f5c8; }
+
+.btn,
+.filter-chip,
+.like-btn,
+.restore-win,
+.to-top {
+  border: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  background: #c0c0c0;
+  color: #000;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  text-decoration: none;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf;
+}
+
+.btn:hover,
+.filter-chip:hover,
+.like-btn:hover {
+  transform: none;
+  border-color: #000 #fff #fff #000;
+  background: #d4d4d4;
+  text-decoration: none;
+}
+
+.btn:active,
+.filter-chip:active {
+  border-color: #808080 #fff #fff #808080;
+}
+
+.btn-primary {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+  font-weight: 700;
+}
+.btn-primary:hover { background: #c0c0c0; }
+
+.stat-grid .stat {
+  background: #c0c0c0;
+  color: #000;
+}
+.stat strong { color: #000080; font-size: 26px; }
+.stat span { color: #333; }
+
+.proj-thumb {
+  background: #c0c0c0;
+  border-bottom: 1px solid #808080;
+}
+.proj-thumb img.contain { background: #c0c0c0; }
+.proj-thumb img.logo { background: #fff; }
+
+.status, .tag {
+  background: #dfdfdf;
+  color: #000;
+}
+.status.done { color: #006400; }
+.status.wip { color: #804000; }
+
+.progress {
+  border: 1px solid #808080;
+  border-radius: 0;
+  background: #fff;
+}
+.progress span {
+  background: repeating-linear-gradient(90deg, #000080 0 12px, #1084d0 12px 15px);
+}
+
+.section-title, .section-sub, .kicker { color: #000; }
+.kicker { color: #000080; }
+.link-more { color: #000080; }
+.note { background: #ffffe1; border-left-color: #000080; color: #000; }
+.foot-note { color: #222; }
+
+/* ---------- 开始菜单 / 任务栏 ---------- */
+.start-menu {
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  background: #c0c0c0;
+  box-shadow: 2px 2px 0 #000;
+  color: #000;
+  padding: 4px;
+}
+.start-menu h4 {
+  background: #000080;
+  color: #fff;
+  padding: 5px 8px;
+  margin: 0 0 4px;
+  font-size: 11px;
+}
+.start-menu a {
+  color: #000;
+  padding: 7px 8px;
+  font-size: 12px;
+}
+.start-menu a:hover {
+  background: #000080;
+  color: #fff;
+  text-decoration: none;
+}
+.start-menu a span {
+  background: #dfdfdf;
+  color: #000080;
+  border: 1px solid #808080;
+}
+
+.taskbar {
+  height: var(--taskbar-h);
+  border: 0;
+  border-top: 2px solid #fff;
+  background: #c0c0c0;
+  color: #000;
+  box-shadow: inset 0 2px 0 #dfdfdf;
+}
+.start-btn {
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+  font-weight: 700;
+  box-shadow: none;
+}
+.start-btn svg { color: #000; }
+.task-item {
+  border: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+  box-shadow: none;
+}
+.task-item.active { border-color: #808080 #fff #fff #808080; font-weight: 700; }
+.t-ico {
+  background: #fff;
+  color: #000080;
+  border-radius: 0;
+}
+.tray {
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+}
+
+/* ---------- 文章 / 其他 ---------- */
+.article h1, .article h2, .article h3 { color: #000; }
+.article-cover { border: 2px solid; border-color: #808080 #fff #fff #808080; }
+.toc a { color: #000080; }
+.toc a:hover { background: #000080; color: #fff; }
+.identity {
+  border: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  background: #000080;
+  color: #fff;
+}
+.about-card p { color: #222; }
+.s-logo { border-radius: 0; background: #000080; color: #fff; }
+.like-btn.liked { color: #000080; font-weight: 700; }
+.search-input {
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+}
+
+/* 经典滚动条 */
+::-webkit-scrollbar { width: 16px; height: 16px; background: #dfdfdf; }
+::-webkit-scrollbar-thumb { background: #c0c0c0; border: 2px solid; border-color: #fff #000 #000 #fff; }
+::-webkit-scrollbar-track { background: repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px; }
+
+@media (max-width: 620px) {
+  .window-body.win-body { padding: 10px; }
+  .title-icon { width: 14px; height: 14px; }
+  .window.win .w-path { display: none; }
+}

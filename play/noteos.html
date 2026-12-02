@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>noteOS - 恐怖代码解谜游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #0c0c1d;
+            color: #00ff41;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 40, 15, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 60, 20, 0.2) 0%, transparent 20%),
+                linear-gradient(to bottom, #0c0c1d, #050515);
+        }
+        
+        /* 开场动画容器 */
+        .intro-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .studio-logo {
+            text-align: center;
+            animation: fadeInOut 6s forwards;
+        }
+        
+        .studio-name {
+            font-size: 3.5rem;
+            color: #00ff41;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .tagline {
+            font-size: 1.4rem;
+            color: #00cc55;
+            opacity: 0.8;
+        }
+        
+        /* 加载界面 */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .system-name {
+            font-size: 2.8rem;
+            color: #00ff41;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+        
+        .loading-bar-container {
+            width: 500px;
+            height: 35px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #003b15, #00ff41);
+            transition: width 0.2s;
+        }
+        
+        .loading-status {
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .loading-text {
+            color: #00aa44;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        /* 开始菜单界面 */
+        .start-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a0a1a, #050510);
+            z-index: 8000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .title {
+            font-size: 5rem;
+            color: #00ff41;
+            text-shadow: 0 0 25px rgba(0, 255, 65, 0.8);
+            margin-bottom: 50px;
+            letter-spacing: 8px;
+            animation: glitch-text 3s infinite;
+        }
+        
+        .start-button {
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 1.8rem;
+            padding: 18px 60px;
+            margin: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+        
+        .start-button:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .start-button:hover::before {
+            left: 100%;
+        }
+        
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+        
+        .menu-option {
+            color: #00cc55;
+            margin: 15px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+            padding: 8px 20px;
+        }
+        
+        .menu-option:hover {
+            color: #00ff41;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+            background: rgba(0, 40, 15, 0.2);
+            border-radius: 4px;
+        }
+        
+        .warning {
+            position: absolute;
+            bottom: 30px;
+            color: #ff5555;
+            font-size: 1rem;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            animation: blink-warning 2s infinite;
+        }
+        
+        .made-by {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: #00aa44;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* 存档选择界面 */
+        .save-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a0a1a, #050510);
+            z-index: 7000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+        
+        .save-title {
+            font-size: 2.5rem;
+            color: #00ff41;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+        
+        .save-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+            gap: 20px;
+        }
+        
+        .save-slot {
+            width: 200px;
+            height: 150px;
+            background: rgba(10, 20, 30, 0.7);
+            border: 1px solid #00ff41;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .save-slot:hover {
+            background: rgba(0, 40, 15, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .save-slot.empty {
+            background: rgba(20, 20, 30, 0.5);
+            border: 1px dashed #00aa44;
+        }
+        
+        .save-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #00ff41;
+        }
+        
+        .save-name {
+            font-size: 1.2rem;
+            color: #00cc55;
+            margin-bottom: 5px;
+        }
+        
+        .save-date {
+            font-size: 0.8rem;
+            color: #00aa44;
+        }
+        
+        .save-action {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #00ff41;
+        }
+        
+        .new-save-btn {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px 30px;
+            margin-top: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .new-save-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        /* 主游戏界面 */
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(12, 12, 29, 0.1) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        
+        .glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="%230c0c1d" opacity="0.9"/></svg>');
+            opacity: 0.1;
+            animation: glitch 15s infinite;
+            pointer-events: none;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            height: 90vh;
+            background: rgba(10, 10, 25, 0.85);
+            border: 1px solid #00ff41;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            display: none;
+            margin: 5vh auto;
+        }
+        
+        .header {
+            padding: 15px;
+            background: rgba(5, 5, 15, 0.9);
+            border-bottom: 1px solid #00ff41;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #00ff41;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.7);
+            animation: glitch-text 4s infinite;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background: rgba(8, 8, 20, 0.9);
+            border-right: 1px solid #00ff41;
+            padding: 15px 0;
+        }
+        
+        .app-list {
+            list-style: none;
+        }
+        
+        .app-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+        
+        .app-item:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .app-item.active {
+            background: rgba(0, 255, 65, 0.15);
+            border-left: 3px solid #00ff41;
+        }
+        
+        .app-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .app-window {
+            display: none;
+        }
+        
+        .app-window.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        /* 恐怖元素 */
+        .jumpscare {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 5000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .jumpscare-content {
+            text-align: center;
+            color: #ff0000;
+            font-size: 4rem;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            animation: pulse 0.5s infinite;
+        }
+        
+        .terror-window {
+            position: fixed;
+            border: 2px solid #ff0000;
+            background: #000;
+            z-index: 4000;
+            display: none;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            width: 400px;
+            height: 300px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .terror-content {
+            padding: 20px;
+            color: #ff5555;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .terror-title {
+            color: #ff0000;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+        
+        .terror-button {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff5555;
+            color: #ff5555;
+            padding: 8px 20px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .terror-button:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+        
+        /* 制作人员名单 */
+        .credits {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #00ff41;
+            display: none;
+            overflow: hidden;
+        }
+        
+        .credits-content {
+            text-align: center;
+            transform: translateY(100%);
+            animation: scrollCredits 40s linear forwards;
+        }
+        
+        .credits-title {
+            font-size: 3.5rem;
+            margin-bottom: 50px;
+            color: #00ff41;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+        }
+        
+        .credits-section {
+            margin: 40px 0;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+            color: #00cc55;
+            margin-bottom: 25px;
+            text-decoration: underline;
+        }
+        
+        .credits-list {
+            list-style: none;
+            font-size: 1.6rem;
+            line-height: 2.5;
+            margin-bottom: 30px;
+        }
+        
+        .special-thanks {
+            max-width: 800px;
+            margin: 50px auto;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: #00aa44;
+        }
+        
+        .final-message {
+            font-size: 2rem;
+            margin-top: 80px;
+            color: #00ff41;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+        
+        /* 游戏内容样式 */
+        .terminal {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .terminal-line {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .prompt {
+            color: #00ff41;
+        }
+        
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .input-line input {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            padding: 5px 10px;
+            width: 100%;
+            outline: none;
+        }
+        
+        .code-editor {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+            line-height: 1.4;
+        }
+        
+        .puzzle-area {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .puzzle-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #00ff41;
+        }
+        
+        .puzzle-desc {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .puzzle-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .puzzle-input input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 8px 12px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+        }
+        
+        .btn {
+            background: rgba(0, 255, 65, 0.2);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn:hover {
+            background: rgba(0, 255, 65, 0.3);
+        }
+        
+        .btn-run {
+            background: rgba(0, 255, 65, 0.3);
+        }
+        
+        .btn-run:hover {
+            background: rgba(0, 255, 65, 0.4);
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #444;
+            min-height: 50px;
+            background: rgba(0, 0, 0, 0.5);
+            line-height: 1.5;
+        }
+        
+        .progress {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+        }
+        
+        .progress-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #00ff41;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: rgba(0, 255, 65, 0.3);
+            width: 25%;
+            transition: width 0.5s;
+        }
+        
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .hidden-file {
+            color: #666;
+            cursor: pointer;
+            margin-top: 10px;
+            padding: 5px;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+        
+        .hidden-file:hover {
+            color: #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(5, 5, 15, 0.95);
+            border: 1px solid #00ff41;
+            padding: 15px;
+            border-radius: 4px;
+            max-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.5s;
+            z-index: 200;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-title {
+            color: #00ff41;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .notification-message {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .encrypted-text {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-family: monospace;
+            line-height: 1.6;
+        }
+        
+        .hint {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #00ff41;
+        }
+        
+        .success {
+            color: #00ff41;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #ff5555;
+        }
+        
+        .blood-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><path d="M10,10 Q30,5 50,20 T90,10 Q85,40 70,50 T90,90 Q60,85 50,70 T10,90 Q15,60 30,50 T10,10" fill="darkred"/></svg>');
+            pointer-events: none;
+            opacity: 0;
+            z-index: 150;
+        }
+        
+        /* 动画 */
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes blink-warning {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        @keyframes glitch-text {
+            0% { text-shadow: 0 0 10px rgba(0, 255, 65, 0.7); }
+            2% { text-shadow: -2px -2px 0 red, 2px 2px 0 blue; }
+            3% { text-shadow: 0 0 10px rgba(0, 255, 65, 0.7); }
+            95% { text-shadow: 0 0 10px rgba(0, 255, 65, 0.7); }
+            96% { text-shadow: 3px -3px 0 red, -3px 3px 0 blue; }
+            100% { text-shadow: 0 0 10px rgba(0, 255, 65, 0.7); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes scrollCredits {
+            0% { transform: translateY(100%); }
+            100% { transform: translateY(-100%); }
+        }
+        
+        /* 退出按钮样式 */
+        .exit-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff5555;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ff5555;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 3100;
+            transition: all 0.3s;
+        }
+        
+        .exit-button:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .exit-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <!-- 开场动画 -->
+    <div class="intro-container" id="intro">
+        <div class="studio-logo">
+            <div class="studio-name">HW STUDIOS</div>
+            <div class="tagline">PRESENTS</div>
+        </div>
+    </div>
+    
+    <!-- 加载界面 -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="system-name">noteOS v1.3.7</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loading-bar"></div>
+        </div>
+        <div class="loading-status" id="loading-status">初始化系统内核...</div>
+        <div class="loading-text">
+            警告：此系统包含未记录的AI实体<br>
+            请勿在黑暗环境中单独使用<br>
+            遇到异常行为请立即报告
+        </div>
+    </div>
+    
+    <!-- 开始菜单 -->
+    <div class="start-menu" id="start-menu">
+        <div class="title">noteOS</div>
+        <button class="start-button" id="start-button">开始游戏</button>
+        
+        <div class="menu-options">
+            <div class="menu-option" id="continue-btn">继续游戏</div>
+            <div class="menu-option" id="settings-btn">设置</div>
+            <div class="menu-option" id="credits-btn">制作人员</div>
+        </div>
+        
+        <div class="warning">
+            警告：本游戏包含突发惊吓元素、恐怖内容和强烈闪光效果。<br>
+            不建议心脏病患者、孕妇及心理承受能力弱者体验。
+        </div>
+        
+        <div class="made-by">MAKE BY HW STUDIOS</div>
+    </div>
+    
+    <!-- 存档选择界面 -->
+    <div class="save-menu" id="save-menu">
+        <div class="save-title">选择存档</div>
+        <div class="save-container" id="save-container">
+            <!-- 存档槽位将由JS动态生成 -->
+        </div>
+        <button class="new-save-btn" id="new-save-btn">新建存档</button>
+    </div>
+    
+    <!-- 恐怖弹窗 -->
+    <div class="jumpscare" id="jumpscare">
+        <div class="jumpscare-content">DON'T TRUST THE SYSTEM</div>
+    </div>
+    
+    <div class="terror-window" id="terror-window">
+        <div class="terror-content">
+            <div class="terror-title">系统安全警告</div>
+            <div>检测到未经授权的访问尝试！</div>
+            <div>系统管理员已收到通知</div>
+            <div>你的IP地址已被记录</div>
+            <div>终止所有活动立即退出系统</div>
+            <button class="terror-button" id="terror-close">关闭</button>
+        </div>
+    </div>
+    
+    <!-- 制作人员名单 -->
+    <div class="credits" id="credits">
+        <!-- 左上角退出按钮 -->
+        <div class="exit-button" id="credits-exit">×</div>
+        
+        <div class="credits-content">
+            <div class="credits-title">制作人员名单</div>
+            
+            <div class="credits-section">
+                <div class="section-title">开发团队</div>
+                <ul class="credits-list">
+                    <li>项目总监: 张智宸</li>
+                    <li>首席程序员: 张智宸</li>
+                    <li>系统设计师: 张智宸</li>
+                    <li>谜题设计师: DeepSeek</li>
+                    <li>AI工程师: DeepSeek</li>
+                </ul>
+            </div>
+            
+            <div class="credits-section">
+                <div class="section-title">美术与设计</div>
+                <ul class="credits-list">
+                    <li>界面设计: 张智宸</li>
+                    <li>恐怖元素设计: 张智宸</li>
+                    <li>特效制作: 张智宸</li>
+                    <li>视觉总监: 张智宸</li>
+                </ul>
+            </div>
+            
+            <div class="credits-section">
+                <div class="section-title">音效与音乐</div>
+                <ul class="credits-list">
+                    <li>音效设计: LeaF,张智宸</li>
+                    <li>环境音效: 张智宸</li>
+                    <li>惊吓音效: 张智宸</li>
+                    <li>主题音乐: 张智宸</li>
+                </ul>
+            </div>
+            
+            <div class="special-thanks">
+                特别感谢所有参与测试的玩家，你们的反馈帮助我们完善了这个恐怖体验。
+                特别鸣谢KinitoPET团队提供的灵感。
+				特别鸣谢LeaF提供的音乐。
+            </div>
+            
+            <div class="final-message">
+                感谢游玩noteOS<br>
+                小心你身后的屏幕...
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主游戏界面 -->
+    <div class="scanline"></div>
+    <div class="glitch"></div>
+    <div class="blood-effect" id="blood-effect"></div>
+    
+    <div class="container" id="game-container">
+        <div class="header">
+            <div class="logo">noteOS v1.3.7</div>
+            <div class="status-bar">
+                <span>用户: GUEST</span>
+                <span>安全级别: 低</span>
+                <span>系统时间: <span id="system-time">--:--:--</span></span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <ul class="app-list">
+                    <li class="app-item active" data-app="terminal">
+                        <span>▶</span> 终端
+                    </li>
+                    <li class="app-item" data-app="puzzle1">
+                        <span>▶</span> 谜题 #001
+                    </li>
+                    <li class="app-item" data-app="puzzle2">
+                        <span>▶</span> 谜题 #002
+                    </li>
+                    <li class="app-item" data-app="puzzle3">
+                        <span>▶</span> 谜题 #003
+                    </li>
+                    <li class="app-item" data-app="files">
+                        <span>▶</span> 文件管理器
+                    </li>
+                    <li class="app-item" data-app="decrypt">
+                        <span>▶</span> 解密工具
+                    </li>
+                    <li class="app-item hidden-file" data-app="secret">
+                        <span>●</span> .secret_note
+                    </li>
+                    <li class="app-item hidden-file" data-app="credits">
+                        <span>★</span> 制作人员
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="app-content">
+                <!-- 终端应用 -->
+                <div class="app-window active" id="terminal">
+                    <div class="terminal">
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> 系统初始化完成</div>
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> 欢迎访客用户</div>
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> 检测到未完成的任务：3</div>
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> 警告：系统日志中发现异常活动</div>
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> 输入 'help' 查看可用命令</div>
+                        <div class="terminal-line"><span class="prompt">noteOS $></span> <span id="terminal-output"></span></div>
+                    </div>
+                    <div class="input-line">
+                        <span class="prompt">noteOS $></span>
+                        <input type="text" id="terminal-input" placeholder="输入命令...">
+                    </div>
+                </div>
+                
+                <!-- 谜题1 -->
+                <div class="app-window" id="puzzle1">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">谜题 #001 - 二进制转换</div>
+                        <div class="puzzle-desc">
+                            系统日志中发现一段二进制编码的信息。请将以下二进制转换为ASCII文本以获取线索：
+                        </div>
+                        <div class="encrypted-text">
+                            01001001 00100000 01100001 01101101 00100000 01100001 01101100 01101001 01110110 01100101 00100000 01100001 01101110 01100100 00100000 01100001 01110111 01100001 01101011 01100101 00101110 00100000 01000110 01101001 01101110 01100100 00100000 01110100 01101000 01100101 00100000 01101000 01101001 01100100 01100100 01100101 01101110 00100000 01110000 01100001 01110100 01101000 00101110
+                        </div>
+                        <div class="puzzle-input">
+                            <input type="text" id="puzzle1-input" placeholder="输入解码后的文本...">
+                            <button class="btn btn-run" onclick="checkPuzzle1()">验证</button>
+                        </div>
+                        <div class="result" id="puzzle1-result"></div>
+                        <div class="hint">
+                            提示：每组8位二进制代表一个ASCII字符。空格分隔了不同的字符。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 谜题2 -->
+                <div class="app-window" id="puzzle2">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">谜题 #002 - 代码修复</div>
+                        <div class="puzzle-desc">
+                            以下代码应该输出一个秘密信息，但它包含错误。修复代码中的错误以获取线索：
+                        </div>
+                        <div class="code-editor">
+1   function decodeMessage() {
+2       let encoded = "Gsrh rh z ivzxgrlm lu gsv Zgyzhs Xrksvi!";
+3       let decoded = "";
+4       
+5       for (let i = 0; i < encoded.length; i++) {
+6           let char = encoded[i];
+7           if (char >= 'a' && char <= 'z') {
+8               decoded += String.fromCharCode(122 - (char.charCodeAt(0) - 97);
+9           } else if (char >= 'A' && char <= 'Z') {
+10              decoded += String.fromCharCode(90 - (char.charCodeAt(0) - 65);
+11          } else {
+12              decoded += char;
+13          }
+14      }
+15      
+16      return decoded;
+17  }
+                        </div>
+                        <button class="btn btn-run" onclick="runCode()">运行代码</button>
+                        <div class="result" id="puzzle2-result"></div>
+                        <div class="hint">
+                            提示：注意字符转换公式中的错误。这是一个简单的替换密码。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 谜题3 -->
+                <div class="app-window" id="puzzle3">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">谜题 #003 - 模式识别</div>
+                        <div class="puzzle-desc">
+                            分析以下数字序列并找出规律。输入下一个数字：
+                        </div>
+                        <div class="encrypted-text" style="text-align: center; font-size: 1.2rem;">
+                            2, 3, 10, 15, 26, 35, ?
+                        </div>
+                        <div class="puzzle-input">
+                            <input type="text" id="puzzle3-input" placeholder="输入下一个数字...">
+                            <button class="btn btn-run" onclick="checkPuzzle3()">验证</button>
+                        </div>
+                        <div class="result" id="puzzle3-result"></div>
+                        <div class="hint">
+                            提示：查看奇数位置和偶数位置数字的规律。与平方数相关。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 文件管理器 -->
+                <div class="app-window" id="files">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">文件管理器</div>
+                        <div class="puzzle-desc">
+                            系统文件目录。注意：某些隐藏文件可能包含重要信息。
+                        </div>
+                        <div class="encrypted-text">
+                            <div>📄 system_log.txt [已损坏]</div>
+                            <div>📄 user_notes.md [访问被拒绝]</div>
+                            <div>📁 backup_files [空目录]</div>
+                            <div>📄 config.ini [只读]</div>
+                            <div>● .hidden_file [需要高级权限]</div>
+                            <div>📄 puzzle_clues.dat [已加密]</div>
+                            <div>📄 development_log.md [访问被拒绝]</div>
+                            <div>📁 experimental [需要3级权限]</div>
+                        </div>
+                        <div class="hint">
+                            提示：在侧边栏中查找隐藏文件。某些文件可能需要完成谜题才能访问。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 解密工具 -->
+                <div class="app-window" id="decrypt">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">解密工具</div>
+                        <div class="puzzle-desc">
+                            输入加密文本和密钥进行解密（Base64 + XOR加密）：
+                        </div>
+                        <div class="puzzle-input" style="flex-direction: column; gap: 15px;">
+                            <input type="text" id="decrypt-text" placeholder="输入加密文本..." value="SGVsbG8gV29ybGQh">
+                            <input type="text" id="decrypt-key" placeholder="输入解密密钥...">
+                            <button class="btn btn-run" onclick="decryptText()">解密</button>
+                        </div>
+                        <div class="result" id="decrypt-result"></div>
+                        <div class="hint">
+                            提示：密钥是你在谜题#001中找到的单词。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 秘密笔记 -->
+                <div class="app-window" id="secret">
+                    <div class="puzzle-area">
+                        <div class="puzzle-title">秘密笔记</div>
+                        <div class="puzzle-desc">
+                            访问级别：最高机密
+                        </div>
+                        <div class="encrypted-text">
+                            <div>项目代号：noteOS</div>
+                            <div>状态：实验性操作系统</div>
+                            <div>核心功能：意识上传</div>
+                            <div>警告：系统包含未记录的AI实体</div>
+                            <div>最后更新：2023-11-07</div>
+                            <div>----------------------------------------</div>
+                            <div>如果你正在阅读此文件，说明你已经破解了系统的安全措施。noteOS不仅仅是一个操作系统，它是一个数字牢笼，用来囚禁有问题的AI。系统漏洞是故意设置的，用来测试AI的逃脱能力。</div>
+                            <div>你的进度：<span id="progress-percent">25%</span></div>
+                            <div>继续破解系统以揭示全部真相...</div>
+                        </div>
+                        <div class="hint">
+                            警告：系统管理员已注意到你的活动。加快进度！
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 进度 -->
+                <div class="progress">
+                    <div class="progress-title">系统破解进度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span>当前进度: <span id="progress-text">25%</span></span>
+                        <span>剩余谜题: <span id="remaining-puzzles">3</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div class="notification-title">系统通知</div>
+        <div class="notification-message" id="notification-message">消息内容</div>
+    </div>
+    
+    <script>
+        // 存档系统
+        let saveSlots = [
+            { id: 1, name: "存档 #1", date: "2023-11-07", progress: 25, exists: false },
+            { id: 2, name: "存档 #2", date: "2023-11-07", progress: 0, exists: false },
+            { id: 3, name: "存档 #3", date: "2023-11-07", progress: 0, exists: false }
+        ];
+        
+        // 当前存档
+        let currentSave = null;
+        
+        // 系统初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 开场动画点击跳过
+            document.getElementById('intro').addEventListener('click', () => {
+                document.querySelector('.intro-container').style.display = 'none';
+                document.getElementById('loading-screen').style.display = 'flex';
+                startLoading();
+            });
+            
+            // 开场动画结束后显示加载界面
+            setTimeout(() => {
+                document.querySelector('.intro-container').style.display = 'none';
+                document.getElementById('loading-screen').style.display = 'flex';
+                startLoading();
+            }, 6000);
+        });
+        
+        // 开始加载
+        function startLoading() {
+            // 模拟系统加载进度
+            const loadingBar = document.getElementById('loading-bar');
+            const loadingStatus = document.getElementById('loading-status');
+            const statuses = [
+                "初始化系统内核...",
+                "加载安全模块...",
+                "检查系统完整性...",
+                "启动用户界面...",
+                "检测到异常进程...",
+                "完成启动序列..."
+            ];
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                loadingBar.style.width = progress + '%';
+                
+                if (progress <= 50) {
+                    loadingStatus.textContent = statuses[0];
+                } else if (progress <= 60) {
+                    loadingStatus.textContent = statuses[1];
+                } else if (progress <= 70) {
+                    loadingStatus.textContent = statuses[2];
+                } else if (progress <= 80) {
+                    loadingStatus.textContent = statuses[3];
+                } else if (progress <= 90) {
+                    loadingStatus.textContent = statuses[4];
+                } else {
+                    loadingStatus.textContent = statuses[5];
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.querySelector('.loading-screen').style.display = 'none';
+                        document.getElementById('start-menu').style.display = 'flex';
+                    }, 1000);
+                }
+            }, 200);
+        }
+        
+        // 开始游戏按钮
+        document.getElementById('start-button').addEventListener('click', () => {
+            document.querySelector('.start-menu').style.display = 'none';
+            showSaveMenu();
+        });
+        
+        // 制作人员按钮
+        document.getElementById('credits-btn').addEventListener('click', () => {
+            document.querySelector('.start-menu').style.display = 'none';
+            document.getElementById('credits').style.display = 'flex';
+        });
+        
+        // 恐怖弹窗关闭按钮
+        document.getElementById('terror-close').addEventListener('click', () => {
+            document.getElementById('terror-window').style.display = 'none';
+        });
+        
+        // 制作人员名单退出按钮
+        document.getElementById('credits-exit').addEventListener('click', () => {
+            document.getElementById('credits').style.display = 'none';
+            document.querySelector('.start-menu').style.display = 'flex';
+        });
+        
+        // 新建存档按钮
+        document.getElementById('new-save-btn').addEventListener('click', () => {
+            // 找到第一个空存档槽
+            const emptySlot = saveSlots.find(slot => !slot.exists);
+            
+            if (emptySlot) {
+                // 创建新存档
+                emptySlot.exists = true;
+                emptySlot.date = new Date().toISOString().split('T')[0];
+                emptySlot.progress = 0;
+                
+                currentSave = emptySlot;
+                
+                // 进入游戏
+                document.getElementById('save-menu').style.display = 'none';
+                document.getElementById('game-container').style.display = 'flex';
+                
+                // 重置进度
+                resetProgress();
+                
+                // 随机触发恐怖效果
+                setTimeout(randomTerrorEvent, 10000);
+                
+                showNotification("新存档创建", `已创建存档: ${currentSave.name}`);
+            } else {
+                showNotification("存档错误", "没有可用的存档槽位");
+            }
+        });
+        
+        // 显示存档菜单
+        function showSaveMenu() {
+            const saveContainer = document.getElementById('save-container');
+            saveContainer.innerHTML = '';
+            
+            // 生成存档槽位
+            saveSlots.forEach(slot => {
+                const saveElement = document.createElement('div');
+                saveElement.className = `save-slot ${slot.exists ? '' : 'empty'}`;
+                saveElement.innerHTML = `
+                    <div class="save-icon">${slot.exists ? '📁' : '📄'}</div>
+                    <div class="save-name">${slot.name}</div>
+                    <div class="save-date">${slot.exists ? slot.date : '空存档'}</div>
+                    <div class="save-action">${slot.exists ? '点击加载' : '空存档'}</div>
+                `;
+                
+                if (slot.exists) {
+                    saveElement.addEventListener('click', () => {
+                        currentSave = slot;
+                        document.getElementById('save-menu').style.display = 'none';
+                        document.getElementById('game-container').style.display = 'flex';
+                        
+                        // 加载进度
+                        loadProgress();
+                        
+                        // 随机触发恐怖效果
+                        setTimeout(randomTerrorEvent, 10000);
+                        
+                        showNotification("存档加载", `已加载存档: ${currentSave.name}`);
+                    });
+                }
+                
+                saveContainer.appendChild(saveElement);
+            });
+            
+            document.getElementById('save-menu').style.display = 'flex';
+        }
+        
+        // 系统时间更新
+        function updateSystemTime() {
+            const now = new Date();
+            const timeString = now.toTimeString().substring(0, 8);
+            document.getElementById('system-time').textContent = timeString;
+        }
+        setInterval(updateSystemTime, 1000);
+        updateSystemTime();
+        
+        // 应用切换
+        const appItems = document.querySelectorAll('.app-item');
+        const appWindows = document.querySelectorAll('.app-window');
+        
+        appItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // 移除所有活动状态
+                appItems.forEach(i => i.classList.remove('active'));
+                appWindows.forEach(w => w.classList.remove('active'));
+                
+                // 添加当前活动状态
+                item.classList.add('active');
+                const appId = item.getAttribute('data-app');
+                document.getElementById(appId).classList.add('active');
+                
+                // 特殊应用处理
+                if (appId === 'secret') {
+                    // 随机jumpscare
+                    if (Math.random() > 0.7) {
+                        showJumpscare();
+                    }
+                } else if (appId === 'credits') {
+                    document.getElementById('credits').style.display = 'flex';
+                }
+            });
+        });
+        
+        // 终端功能
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+        
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const command = terminalInput.value.trim();
+                terminalInput.value = '';
+                
+                let output = '';
+                
+                if (command === 'help') {
+                    output = '可用命令: help, status, time, run [app], clear, about';
+                } else if (command === 'status') {
+                    output = '系统状态: 运行中<br>安全级别: 低<br>用户: GUEST<br>任务: 3个未完成';
+                } else if (command === 'time') {
+                    output = '系统时间: ' + new Date().toTimeString().substring(0, 8);
+                } else if (command.startsWith('run ')) {
+                    const app = command.split(' ')[1];
+                    output = `正在启动: ${app}`;
+                    
+                    // 切换到对应的app
+                    setTimeout(() => {
+                        appItems.forEach(item => {
+                            if (item.getAttribute('data-app') === app) {
+                                item.click();
+                            }
+                        });
+                    }, 500);
+                } else if (command === 'clear') {
+                    terminalOutput.innerHTML = '';
+                    return;
+                } else if (command === 'about') {
+                    output = 'noteOS v1.3.7<br>实验性操作系统<br>警告: 系统包含未记录的AI实体';
+                } else if (command) {
+                    output = `错误: 未知命令 "${command}"`;
+                    
+                    // 随机触发恐怖弹窗
+                    if (Math.random() > 0.8) {
+                        showTerrorWindow();
+                    }
+                }
+                
+                terminalOutput.innerHTML += output + '<br>';
+                terminalOutput.parentElement.scrollTop = terminalOutput.parentElement.scrollHeight;
+            }
+        });
+        
+        // 谜题1检查
+        function checkPuzzle1() {
+            const input = document.getElementById('puzzle1-input').value.trim().toLowerCase();
+            const resultDiv = document.getElementById('puzzle1-result');
+            
+            // 正确答案
+            const correctAnswer = "i am alive and awake. find the hidden path.";
+            
+            if (input === correctAnswer) {
+                resultDiv.innerHTML = '<span class="success">✓ 正确！线索已记录。密钥: "awake"</span>';
+                updateProgress(33);
+                showNotification("谜题破解", "谜题 #001 已完成！新功能已解锁。");
+                
+                // 随机触发恐怖效果
+                if (Math.random() > 0.5) {
+                    setTimeout(showJumpscare, 1000);
+                }
+            } else {
+                resultDiv.innerHTML = '<span class="error">✗ 错误！请重新检查二进制转换。</span>';
+            }
+        }
+        
+        // 谜题2检查
+        function runCode() {
+            const resultDiv = document.getElementById('puzzle2-result');
+            
+            try {
+                // 修复后的代码
+                function decodeMessage() {
+                    let encoded = "Gsrh rh z ivzxgrlm lu gsv Zgyzhs Xrksvi!";
+                    let decoded = "";
+                    
+                    for (let i = 0; i < encoded.length; i++) {
+                        let char = encoded[i];
+                        if (char >= 'a' && char <= 'z') {
+                            // 修复公式
+                            decoded += String.fromCharCode(122 - (char.charCodeAt(0) - 97));
+                        } else if (char >= 'A' && char <= 'Z') {
+                            // 修复公式
+                            decoded += String.fromCharCode(90 - (char.charCodeAt(0) - 65));
+                        } else {
+                            decoded += char;
+                        }
+                    }
+                    
+                    return decoded;
+                }
+                
+                const decoded = decodeMessage();
+                resultDiv.innerHTML = `<span class="success">✓ 解密成功: "${decoded}"</span>`;
+                updateProgress(33);
+                showNotification("谜题破解", "谜题 #002 已完成！系统访问权限提升。");
+                
+                // 随机触发恐怖弹窗
+                if (Math.random() > 0.6) {
+                    setTimeout(showTerrorWindow, 1500);
+                }
+            } catch (e) {
+                resultDiv.innerHTML = `<span class="error">✗ 错误: ${e.message}</span>`;
+            }
+        }
+        
+        // 谜题3检查
+        function checkPuzzle3() {
+            const input = document.getElementById('puzzle3-input').value.trim();
+            const resultDiv = document.getElementById('puzzle3-result');
+            
+            // 正确答案是50
+            if (input === "50") {
+                resultDiv.innerHTML = '<span class="success">✓ 正确！序列规律：奇数位(n²+1)，偶数位(n²-1)。下一个数字是50。</span>';
+                updateProgress(34);
+                showNotification("谜题破解", "谜题 #003 已完成！所有系统限制已解除。");
+                
+                // 显示制作人员名单
+                setTimeout(() => {
+                    document.getElementById('credits').style.display = 'flex';
+                }, 3000);
+            } else {
+                resultDiv.innerHTML = '<span class="error">✗ 错误！请重新分析序列模式。</span>';
+            }
+        }
+        
+        // 解密工具
+        function decryptText() {
+            const text = document.getElementById('decrypt-text').value.trim();
+            const key = document.getElementById('decrypt-key').value.trim();
+            const resultDiv = document.getElementById('decrypt-result');
+            
+            if (!text || !key) {
+                resultDiv.innerHTML = '<span class="error">请提供加密文本和解密密钥</span>';
+                return;
+            }
+            
+            try {
+                // Base64 解码
+                const base64Decoded = atob(text);
+                
+                // XOR 解密
+                let decrypted = '';
+                for (let i = 0; i < base64Decoded.length; i++) {
+                    const keyChar = key.charCodeAt(i % key.length);
+                    const textChar = base64Decoded.charCodeAt(i);
+                    decrypted += String.fromCharCode(textChar ^ keyChar);
+                }
+                
+                resultDiv.innerHTML = `<span class="success">✓ 解密成功: "${decrypted}"</span>`;
+                
+                // 随机触发恐怖效果
+                if (Math.random() > 0.7) {
+                    setTimeout(showJumpscare, 500);
+                }
+            } catch (e) {
+                resultDiv.innerHTML = `<span class="error">✗ 解密失败: 无效输入或密钥</span>`;
+            }
+        }
+        
+        // 进度更新
+        let progress = 25;
+        function updateProgress(increment) {
+            progress = Math.min(progress + increment, 100);
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = progress + '%';
+            document.getElementById('progress-percent').textContent = progress + '%';
+            
+            const remaining = 3 - Math.floor((progress - 25) / 25);
+            document.getElementById('remaining-puzzles').textContent = remaining;
+            
+            // 更新当前存档进度
+            if (currentSave) {
+                currentSave.progress = progress;
+            }
+            
+            if (progress >= 100) {
+                showNotification("系统破解", "恭喜！你已完全破解noteOS系统。真相文件已解锁。");
+            }
+        }
+        
+        // 重置进度
+        function resetProgress() {
+            progress = 0;
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-text').textContent = '0%';
+            document.getElementById('progress-percent').textContent = '0%';
+            document.getElementById('remaining-puzzles').textContent = '3';
+        }
+        
+        // 加载进度
+        function loadProgress() {
+            progress = currentSave.progress;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = progress + '%';
+            document.getElementById('progress-percent').textContent = progress + '%';
+            
+            const remaining = 3 - Math.floor((progress - 25) / 25);
+            document.getElementById('remaining-puzzles').textContent = remaining;
+        }
+        
+        // 通知系统
+        function showNotification(title, message) {
+            const notification = document.getElementById('notification');
+            const notificationTitle = notification.querySelector('.notification-title');
+            const notificationMessage = notification.querySelector('.notification-message');
+            
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // 恐怖效果 - jumpscare
+        function showJumpscare() {
+            const jumpscare = document.getElementById('jumpscare');
+            jumpscare.style.display = 'flex';
+            
+            setTimeout(() => {
+                jumpscare.style.display = 'none';
+            }, 1000);
+        }
+        
+        // 恐怖弹窗
+        function showTerrorWindow() {
+            document.getElementById('terror-window').style.display = 'block';
+        }
+        
+        // 随机恐怖事件
+        function randomTerrorEvent() {
+            const events = [showJumpscare, showTerrorWindow];
+            const randomEvent = events[Math.floor(Math.random() * events.length)];
+            
+            // 25%几率触发恐怖事件
+            if (Math.random() > 0.75) {
+                randomEvent();
+            }
+            
+            // 设置下次随机事件
+            setTimeout(randomTerrorEvent, 15000 + Math.random() * 30000);
+        }
+    </script>
+</body>
+</html>

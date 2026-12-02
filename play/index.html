@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-ui="95">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="ZC CONSOLE 在线试玩：智谋疆场、noteOS、双人赛车、Pong、PVP 靶场，全部单文件 HTML，点击即玩。">
+  <title>在线试玩 · ZC CONSOLE</title>
+  <link rel="icon" type="image/x-icon" href="../assets/img/icons/w95_12.ico">
+  <link rel="stylesheet" href="../assets/vendor/98css/98.css" data-ui-css="95">
+  <link rel="stylesheet" href="../assets/vendor/xpcss/XP.css" data-ui-css="xp" disabled>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/classic.css" data-ui-css="95">
+  <link rel="stylesheet" href="../assets/css/xp.css" data-ui-css="xp" disabled>
+  <script>
+    (function () {
+      var u = "";
+      try {
+        var q = new URLSearchParams(location.search).get("ui");
+        if (q === "xp" || q === "95") u = q;
+      } catch (e) {}
+      if (!u) { try { u = localStorage.getItem("zc-console-ui") || ""; } catch (e) {} }
+      if (!u) { try { var m = String(window.name || "").match(/zc-ui=(xp|95)/); if (m) u = m[1]; } catch (e) {} }
+      if (u !== "xp") u = "95";
+      document.documentElement.setAttribute("data-ui", u);
+      var links = document.querySelectorAll("link[data-ui-css]");
+      for (var i = 0; i < links.length; i++) {
+        links[i].disabled = links[i].getAttribute("data-ui-css") !== u;
+      }
+    })();
+  </script>
+  <script src="../assets/js/main.js" defer></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="app-icon">ZC</span>
+    <span class="crumb">ZC:\<b>PLAY</b></span>
+    <span class="sys-info">
+      <span class="ok">GAMES:READY</span>
+      <span class="hide-sm">11 BUILD INDEXED</span>
+      <button class="icon-btn ui-toggle" id="uiToggle" type="button" aria-label="切换界面样式" title="切换 Windows 95 / XP 界面"><span id="uiToggleLabel">95</span></button>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </span>
+  </div>
+
+  <aside class="shortcuts">
+    <p class="side-label">QUICK ACCESS</p>
+    <a class="shortcut" href="../index.html"><span class="s-ico">01</span>首页终端</a>
+    <a class="shortcut" href="../posts.html"><span class="s-ico">02</span>开发日志</a>
+    <a class="shortcut" href="../works.html"><span class="s-ico">03</span>项目档案</a>
+    <a class="shortcut" href="index.html"><span class="s-ico">04</span>在线试玩</a>
+    <a class="shortcut" href="../about.html"><span class="s-ico">05</span>关于我</a>
+    <a class="shortcut" href="../social.html"><span class="s-ico">06</span>社交入口</a>
+    <div class="side-foot">
+      DRIVE: E:\新建文件夹<br>
+      MODE: <b>PLAYABLE HTML</b><br>
+      DEPS: <b>NONE</b>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="wrap">
+      <section class="page-hero reveal">
+        <p class="kicker">PLAYABLE BUILD / 直接打开</p>
+        <h1>在线试玩</h1>
+        <p>下面这些是原来就在同一个目录里的单文件 HTML 成品，原样复制进站点，一个都没漏。点击卡片直接在新窗口打开。少数是历史入口页或外部跳转页，卡片上已如实标注。</p>
+      </section>
+
+      <section class="window win-grid">
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">智谋疆场.html</span><span class="w-path">47 MB</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img src="../assets/img/zhiqiang-battle.png" alt="智谋疆场战场实机截图" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">完整成品</span><span class="card-date">2026-11</span></div>
+            <h3>智谋疆场</h3>
+            <p>未来科技战争 RTS，菜单、军械库、兵书、实战全部串通。单文件约 47 MB，首次打开稍慢。</p>
+            <div class="tag-row"><span class="tag">RTS</span><span class="tag">单文件</span><span class="tag">点击即玩</span></div>
+            <a class="card-link" href="zhiqiang.html" target="_blank" rel="noopener">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">noteOS.html</span><span class="w-path">60 KB</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img src="../assets/img/cover-noteos.svg" alt="noteOS 终端界面示意图" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status wip">主线可通 · 隐藏线未完成</span><span class="card-date">2026-09</span></div>
+            <h3>noteOS</h3>
+            <p>恐怖代码解谜：输入命令、读日志、追踪异常进程。另附纯文本版入口。</p>
+            <div class="tag-row"><span class="tag">终端</span><span class="tag">解谜</span><span class="tag">单文件</span></div>
+            <a class="card-link" href="noteos.html" target="_blank" rel="noopener">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="card-link" href="noteos-text.html" target="_blank" rel="noopener">纯文本版 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">car-race-2p-long.html</span><span class="w-path">2P</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="contain" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">双人成品</span><span class="card-date">2026-06</span></div>
+            <h3>双人长赛道赛车</h3>
+            <p>HW Studios 小游戏合集里的双人赛车，同一键盘对战，打开即玩。</p>
+            <div class="tag-row"><span class="tag">双人</span><span class="tag">Canvas</span><span class="tag">单文件</span></div>
+            <a class="card-link" href="car-race.html" target="_blank" rel="noopener">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">pong game.html</span><span class="w-path">CLASSIC</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="contain" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">小游戏</span><span class="card-date">2026-06</span></div>
+            <h3>Pong</h3>
+            <p>经典双人乒乓球，键盘两侧分别控制。源码只有几 KB。</p>
+            <div class="tag-row"><span class="tag">双人</span><span class="tag">Canvas</span><span class="tag">单文件</span></div>
+            <a class="card-link" href="pong.html" target="_blank" rel="noopener">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">pvp gun fight game.html</span><span class="w-path">PVP</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="contain" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">小游戏</span><span class="card-date">2026-06</span></div>
+            <h3>PVP 靶场</h3>
+            <p>俯视角双人枪战练习，打开后直接进靶场，不用选关。</p>
+            <div class="tag-row"><span class="tag">射击</span><span class="tag">Canvas</span><span class="tag">单文件</span></div>
+            <a class="card-link" href="pvp-gun.html" target="_blank" rel="noopener">开始游戏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_14.ico" width="16" height="16" alt=""><span class="w-title">web-linux/index.html</span><span class="w-path">36 MB</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img src="../assets/img/cover-novaos.png" alt="NovaOS 开机日志截图" loading="lazy"></div>
+          <div class="window-body win-body"><div class="card-top"><span class="status done">真 Linux</span><span class="card-date">2026-11</span></div>
+            <h3>NovaOS 网页 Linux</h3><p>v86 虚拟机跑 TinyCore X11，浏览器里真开机。线上直接点；本地要起 http 服务，双击会显示提示不黑屏。首次冷启动 80–120 秒，之后约 10 秒快速启动。</p>
+            <div class="tag-row"><span class="tag">v86</span><span class="tag">TinyCore</span><span class="tag">需联网加载</span></div>
+            <a class="card-link" href="web-linux/index.html" target="_blank" rel="noopener">启动系统 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="card-link" href="../downloads/novaos-web-linux.zip" download>下载 ZIP <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">智谋疆场_源码版.html</span><span class="w-path">48 MB</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img src="../assets/img/zhiqiang-menu.png" alt="智谋疆场菜单实机截图" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">源码版</span><span class="card-date">2026-11</span></div>
+            <h3>智谋疆场 · 源码版</h3>
+            <p>和成品版分开存的另一份单文件，约 48 MB，适合想看实现细节的场合。两份都原样保留。</p>
+            <div class="tag-row"><span class="tag">RTS</span><span class="tag">单文件</span><span class="tag">源码</span></div>
+            <a class="card-link" href="zhiqiang-source.html" target="_blank" rel="noopener">打开源码版 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">hwstudios\index.html</span><span class="w-path">SITE</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="logo" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status done">站点镜像</span><span class="card-date">LIVE</span></div>
+            <h3>HW Studios 工作室站点</h3>
+            <p>工作室原本那套 GitHub Pages 站点整个搬了进来：首页、赛车、Pong、PVP、捐款页都在，可离线打开。</p>
+            <div class="tag-row"><span class="tag">静态站点</span><span class="tag">镜像</span><span class="tag">离线可看</span></div>
+            <a class="card-link" href="hwstudios/index.html" target="_blank" rel="noopener">打开镜像站 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_14.ico" width="16" height="16" alt=""><span class="w-title">mc.js.html</span><span class="w-path">LINK</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="contain" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status tool">跳转入口</span><span class="card-date">2026-06</span></div>
+            <h3>MC.js 我的世界网页版</h3>
+            <p>原文件是 3 秒跳转页，游戏本体在外部站点，电脑版和手机版两个入口都照原样保留。</p>
+            <div class="tag-row"><span class="tag">外部游戏</span><span class="tag">跳转页</span><span class="tag">双端</span></div>
+            <a class="card-link" href="mcjs.html" target="_blank" rel="noopener">电脑版 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="card-link" href="mcjs-mobile.html" target="_blank" rel="noopener">手机版 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+
+        <article class="window win proj-card reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_4.ico" width="16" height="16" alt=""><span class="w-title">game-select.html</span><span class="w-path">ARCHIVE</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="proj-thumb"><img class="contain" src="../assets/img/hwlogo.png" alt="HW Studios 标志" loading="lazy"></div>
+          <div class="window-body win-body">
+            <div class="card-top"><span class="status tool">历史文件</span><span class="card-date">2026-06</span></div>
+            <h3>游戏选择器（早期版）</h3>
+            <p>最早的游戏入口页，里面两条链接指向的 game1/game2 已经不在目录里了。作为历史文件保留，不冒充可用。</p>
+            <div class="tag-row"><span class="tag">历史</span><span class="tag">入口页</span><span class="tag">链接已失效</span></div>
+            <a class="card-link" href="game-select.html" target="_blank" rel="noopener">查看文件 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="window win reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_4.ico" width="16" height="16" alt=""><span class="w-title">readme.txt</span><span class="w-path">NOTE</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="window-body win-body">
+            <p class="kicker">说明</p>
+            <p>这些 HTML 是从 <code>E:\新建文件夹</code> 原样复制过来的，没有转成框架、也没有改内容。文件名改成了 ASCII，方便 GitHub Pages 直接访问；原始文件名写在每张卡片的标题栏里。</p>
+            <p>《智谋疆场》约 47 MB、源码版 48 MB，手机流量或慢速网络下首次加载会慢一点。三个大 UE5 / Unity 工程打包后在 62–76 MB，都低于 GitHub 单文件 100 MB 上限。方块跑酷原目录里的 TurboWarp 安装包 136 MB 超过 GitHub 上限，没有上传；项目 .sb3 和音效照原样打包。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="window win reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="../assets/img/icons/w95_48.ico" width="16" height="16" alt=""><span class="w-title">downloads.zip</span><span class="w-path">SOURCE</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="window-body win-body">
+            <p class="kicker">DOWNLOADS / 源码打包</p>
+            <h2 class="section-title">可直接下载的 ZIP（12 个）</h2>
+            <div class="btn-row">
+              <a class="btn" href="../downloads/soundboard.zip" download>音效板</a>
+              <a class="btn" href="../downloads/image-blocker.zip" download>图片屏蔽器</a>
+              <a class="btn" href="../downloads/noteos.zip" download>noteOS</a>
+              <a class="btn" href="../downloads/hw-mini-games.zip" download>HW 小游戏合集</a>
+              <a class="btn" href="../downloads/fangkuai-runner.zip" download>方块跑酷 .sb3</a>
+              <a class="btn" href="../downloads/school-progress.zip" download>SchoolWars 地图素材</a>
+              <a class="btn" href="../downloads/myos-assets.zip" download>MyOS 素材备份</a>
+              <a class="btn" href="../downloads/modeling-blender.zip" download>学校建筑 .blend</a>
+              <a class="btn" href="../downloads/novaos-web-linux.zip" download>NovaOS 网页 Linux</a>
+              <a class="btn" href="../downloads/china-school-ue5.zip" download>ChinaSchool UE5 工程</a>
+              <a class="btn" href="../downloads/emmys-phasmophobia-ue5.zip" download>EmmysPhasmophobia UE5</a>
+              <a class="btn" href="../downloads/unity-platformer.zip" download>Unity 平台跳跃工程</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot-note">
+        <span>PLAYABLE: 11 BUILD · 全部零依赖</span>
+        <span><a href="../works.html">返回项目档案</a> · <a href="../index.html">返回终端</a></span>
+      </footer>
+    </div>
+  </main>
+
+  <div class="start-menu" id="startMenu">
+    <h4>START / 快速跳转</h4>
+    <a href="../index.html"><span>01</span>首页终端</a>
+    <a href="../posts.html"><span>02</span>开发日志</a>
+    <a href="../works.html"><span>03</span>项目档案</a>
+    <a href="index.html"><span>04</span>在线试玩</a>
+    <a href="../about.html"><span>05</span>关于我</a>
+    <a href="../social.html"><span>06</span>社交入口</a>
+    <hr>
+    <a href="https://space.bilibili.com/582736285" target="_blank" rel="noopener"><span>B</span>B站 · 智宸叫HUG</a>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn" id="startBtn" type="button" aria-label="开始菜单" aria-expanded="false" aria-controls="startMenu">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+    </button>
+    <a class="task-item" href="../index.html"><span class="t-ico">01</span><span>首页</span></a>
+    <a class="task-item" href="../works.html"><span class="t-ico">02</span><span>项目</span></a>
+    <a class="task-item" href="index.html"><span class="t-ico">03</span><span>试玩</span></a>
+    <div class="tray"><span class="net">NET:ONLINE</span><span class="hide-sm" data-clock>----</span></div>
+  </div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="返回顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+</body>
+</html>

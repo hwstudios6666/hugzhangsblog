@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071019"/>
+      <stop offset="1" stop-color="#122232"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g stroke="#16324a" stroke-width="1">
+    <path d="M0 40h640M0 80h640M0 120h640M0 160h640M0 200h640M0 240h640M0 280h640M0 320h640"/>
+    <path d="M40 0v360M80 0v360M120 0v360M160 0v360M200 0v360M240 0v360M280 0v360M320 0v360M360 0v360M400 0v360M440 0v360M480 0v360M520 0v360M560 0v360M600 0v360"/>
+  </g>
+  <rect x="58" y="48" width="524" height="264" rx="8" fill="#0b1522" stroke="#2f4d68" stroke-width="2"/>
+  <rect x="58" y="48" width="524" height="34" rx="8" fill="#152b3f"/>
+  <rect x="58" y="76" width="524" height="6" fill="#152b3f"/>
+  <g fill="#4ea8ff"><circle cx="78" cy="65" r="5"/><circle cx="96" cy="65" r="5"/><circle cx="114" cy="65" r="5"/></g>
+  <text x="136" y="70" font-family="Consolas, monospace" font-size="15" fill="#9fc5e8">noteOS.exe</text>
+  <g font-family="Consolas, monospace" font-size="16">
+    <text x="82" y="118" fill="#00d6c2">&gt; boot sequence initiated</text>
+    <text x="82" y="146" fill="#7fa8cc">&gt; loading memory fragments...</text>
+    <text x="82" y="174" fill="#ffb020">&gt; WARNING: unknown process</text>
+    <text x="82" y="202" fill="#7fa8cc">&gt; trace: /system/echo_07</text>
+    <text x="82" y="230" fill="#00d6c2">&gt; press any key to continue_</text>
+  </g>
+  <rect x="82" y="258" width="260" height="10" fill="#16324a"/>
+  <rect x="82" y="258" width="182" height="10" fill="#00d6c2"/>
+  <text x="82" y="292" font-family="Consolas, monospace" font-size="13" fill="#55799b">HORROR CODE PUZZLE / SINGLE FILE HTML</text>
+</svg>

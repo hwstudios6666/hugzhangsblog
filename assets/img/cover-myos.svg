@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071019"/>
+      <stop offset="1" stop-color="#141d33"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg3)"/>
+  <g stroke="#16324a" stroke-width="1">
+    <path d="M0 40h640M0 80h640M0 120h640M0 160h640M0 200h640M0 240h640M0 280h640M0 320h640"/>
+    <path d="M40 0v360M80 0v360M120 0v360M160 0v360M200 0v360M240 0v360M280 0v360M320 0v360M360 0v360M400 0v360M440 0v360M480 0v360M520 0v360M560 0v360M600 0v360"/>
+  </g>
+  <rect x="46" y="46" width="548" height="268" rx="8" fill="#0b1522" stroke="#2f4d68" stroke-width="2"/>
+  <rect x="46" y="46" width="548" height="32" fill="#152b3f"/>
+  <g fill="#4ea8ff"><circle cx="66" cy="62" r="5"/><circle cx="84" cy="62" r="5"/><circle cx="102" cy="62" r="5"/></g>
+  <rect x="66" y="96" width="118" height="196" fill="#101e2e" stroke="#24415c"/>
+  <g fill="#00d6c2" opacity="0.75">
+    <rect x="82" y="116" width="20" height="20"/><rect x="116" y="116" width="20" height="20"/>
+    <rect x="82" y="150" width="20" height="20"/><rect x="116" y="150" width="20" height="20"/>
+    <rect x="82" y="184" width="20" height="20"/><rect x="116" y="184" width="20" height="20"/>
+  </g>
+  <rect x="204" y="96" width="366" height="112" fill="#122236" stroke="#24415c"/>
+  <rect x="204" y="96" width="366" height="28" fill="#1b3550"/>
+  <text x="216" y="115" font-family="Consolas, monospace" font-size="13" fill="#9fc5e8">C:\MYOS\SYSTEM</text>
+  <rect x="204" y="222" width="174" height="70" fill="#122236" stroke="#24415c"/>
+  <rect x="396" y="222" width="174" height="70" fill="#122236" stroke="#24415c"/>
+  <g font-family="Consolas, monospace" font-size="12" fill="#55799b">
+    <text x="216" y="248">BIOS / BOOT</text><text x="216" y="270">STORY / META</text>
+    <text x="408" y="248">HIDE &amp; SEEK</text><text x="408" y="270">WIN11 ICONS</text>
+  </g>
+  <text x="66" y="316" font-family="Consolas, monospace" font-size="13" fill="#55799b">MYOS / DESKTOP SYSTEM CONCEPT / LONG-TERM WIP</text>
+</svg>

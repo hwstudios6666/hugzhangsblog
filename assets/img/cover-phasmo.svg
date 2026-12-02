@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="EmmysPhasmophobia 工程示意图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161427"/>
+      <stop offset="1" stop-color="#0a0d16"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#7857d8" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#7857d8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="320" cy="180" r="190" fill="url(#glow)"/>
+  <rect x="28" y="24" width="584" height="312" rx="10" fill="#121527" stroke="#4b3f7a" stroke-width="2"/>
+  <rect x="28" y="24" width="584" height="38" rx="10" fill="#1d1a35"/>
+  <circle cx="50" cy="43" r="5" fill="#ff6270"/><circle cx="68" cy="43" r="5" fill="#ffb020"/><circle cx="86" cy="43" r="5" fill="#00d6c2"/>
+  <text x="112" y="48" fill="#b8aee0" font-family="Consolas,monospace" font-size="14">EmmysPhasmophobia.uproject</text>
+  <g fill="none" stroke="#9b82f0" stroke-width="2">
+    <rect x="210" y="120" width="220" height="140" rx="6"/>
+    <path d="M210 180H430M320 120V260"/>
+    <circle cx="320" cy="190" r="34"/>
+  </g>
+  <text x="320" y="198" fill="#e8e0ff" font-family="Consolas,monospace" font-size="22" text-anchor="middle">5.8</text>
+  <text x="320" y="320" fill="#a99ed0" font-family="Consolas,monospace" font-size="13" text-anchor="middle">HORROR TEMPLATE · UE5</text>
+  <text x="46" y="320" fill="#6f6694" font-family="Consolas,monospace" font-size="11">NOT A SCREENSHOT</text>
+</svg>

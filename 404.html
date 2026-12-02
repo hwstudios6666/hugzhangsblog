@@ -1,66 +1,96 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-ui="95">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070b18">
-  <meta name="description" content="页面不存在 · HUG Liquid Blog">
-  <title>404 · HUG Liquid Blog</title>
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="404 · ZC CONSOLE">
+  <title>404 · ZC CONSOLE</title>
+  <link rel="icon" type="image/x-icon" href="assets/img/icons/w95_12.ico">
+  <link rel="stylesheet" href="assets/vendor/98css/98.css" data-ui-css="95">
+  <link rel="stylesheet" href="assets/vendor/xpcss/XP.css" data-ui-css="xp" disabled>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/classic.css" data-ui-css="95">
+  <link rel="stylesheet" href="assets/css/xp.css" data-ui-css="xp" disabled>
+  <script>
+    (function () {
+      var u = "";
+      try {
+        var q = new URLSearchParams(location.search).get("ui");
+        if (q === "xp" || q === "95") u = q;
+      } catch (e) {}
+      if (!u) { try { u = localStorage.getItem("zc-console-ui") || ""; } catch (e) {} }
+      if (!u) { try { var m = String(window.name || "").match(/zc-ui=(xp|95)/); if (m) u = m[1]; } catch (e) {} }
+      if (u !== "xp") u = "95";
+      document.documentElement.setAttribute("data-ui", u);
+      var links = document.querySelectorAll("link[data-ui-css]");
+      for (var i = 0; i < links.length; i++) {
+        links[i].disabled = links[i].getAttribute("data-ui-css") !== u;
+      }
+    })();
+  </script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="blob-a"></span>
-    <span class="blob-b"></span>
-    <span class="blob-c"></span>
-  </div>
-
-  <header class="site-header glass container">
-    <a class="brand" href="index.html" aria-label="HUG Liquid Blog 首页">
-      <span class="brand-mark">H</span>
-      <span class="brand-text">HUG Liquid Blog<small>智宸叫HUG · 个人站点</small></span>
-    </a>
-    <nav class="site-nav" id="siteNav" aria-label="主导航">
-      <a href="index.html">首页</a>
-      <a href="posts.html">文章</a>
-      <a href="works.html">作品</a>
-      <a href="about.html">关于</a>
-      <a href="social.html">社交</a>
-    </nav>
-    <div class="header-actions">
+  <div class="topbar">
+    <span class="app-icon">ZC</span>
+    <span class="crumb">ZC:\<b>ERROR</b></span>
+    <span class="sys-info">
+      <span class="ok">SYS:OK</span>
+      <span class="hide-sm">CODE: 404</span>
+      <button class="icon-btn ui-toggle" id="uiToggle" type="button" aria-label="切换界面样式" title="切换 Windows 95 / XP 界面"><span id="uiToggleLabel">95</span></button>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-    </div>
-  </header>
+    </span>
+  </div>
 
-  <main>
-    <section class="container" style="padding:100px 0 80px">
-      <div class="glass reveal" style="padding:56px 28px;text-align:center">
-        <p class="section-kicker">ERROR 404</p>
-        <h1 class="gradient-text" style="font-size:clamp(56px,12vw,110px);margin:12px 0">404</h1>
-        <p class="section-sub" style="margin-bottom:26px">这个页面没找到，可能是地址写错了，或者它被我删掉了。</p>
-        <a class="btn btn-primary" href="index.html">回到首页</a>
-      </div>
-    </section>
+  <aside class="shortcuts">
+    <p class="side-label">QUICK ACCESS</p>
+    <a class="shortcut" href="index.html"><span class="s-ico">01</span>首页终端</a>
+    <a class="shortcut" href="posts.html"><span class="s-ico">02</span>开发日志</a>
+    <a class="shortcut" href="works.html"><span class="s-ico">03</span>项目档案</a>
+    <a class="shortcut" href="about.html"><span class="s-ico">04</span>关于我</a>
+    <a class="shortcut" href="social.html"><span class="s-ico">05</span>社交入口</a>
+    <div class="side-foot">ERROR: <b>PATH NOT FOUND</b></div>
+  </aside>
+
+  <main class="workspace">
+    <div class="wrap">
+      <section class="window win reveal" style="margin-top:12vh">
+        <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">error_dialog.exe</span><span class="w-path">404</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+        <div class="window-body win-body" style="padding:54px 24px;text-align:center">
+          <p class="kicker">SYSTEM MESSAGE</p>
+          <div style="font-family:var(--mono);font-size:clamp(56px,12vw,96px);font-weight:800;color:var(--accent);line-height:1.1">404</div>
+          <p class="section-sub" style="margin-bottom:24px">找不到这个路径。可能是地址写错了，也可能是文件被移走了。</p>
+          <a class="btn btn-primary" href="index.html">回到首页终端</a>
+        </div>
+      </section>
+      <footer class="foot-note"><span>ZC CONSOLE · ERROR 404</span><span><a href="works.html">项目档案</a></span></footer>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© 2026 HUG Liquid Blog · 智宸叫HUG · 原生 HTML / CSS / JavaScript</span>
-      <div class="footer-links">
-        <a href="https://hwstudios6666.github.io" target="_blank" rel="noopener">HW Studios</a>
-        <a href="posts.html">文章</a>
-        <a href="social.html">社交</a>
-      </div>
-    </div>
-  </footer>
+  <div class="start-menu" id="startMenu">
+    <h4>START / 快速跳转</h4>
+    <a href="index.html"><span>01</span>首页终端</a>
+    <a href="posts.html"><span>02</span>开发日志</a>
+    <a href="works.html"><span>03</span>项目档案</a>
+    <a href="about.html"><span>04</span>关于我</a>
+    <a href="social.html"><span>05</span>社交入口</a>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn" id="startBtn" type="button" aria-label="开始菜单" aria-expanded="false" aria-controls="startMenu">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+    </button>
+    <a class="task-item" href="index.html"><span class="t-ico">01</span><span>首页</span></a>
+    <a class="task-item" href="posts.html"><span class="t-ico">02</span><span>日志</span></a>
+    <a class="task-item" href="works.html"><span class="t-ico">03</span><span>项目</span></a>
+    <a class="task-item" href="about.html"><span class="t-ico">04</span><span>关于</span></a>
+    <a class="task-item" href="social.html"><span class="t-ico">05</span><span>社交</span></a>
+    <div class="tray"><span class="net">NET:ONLINE</span><span class="hide-sm" data-clock>----</span></div>
+  </div>
 
   <button class="to-top" id="toTop" type="button" aria-label="返回顶部">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>

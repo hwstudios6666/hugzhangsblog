@@ -1,0 +1,316 @@
+/* ============================================================
+   ZC CONSOLE — Windows XP Luna 主题
+   依赖：XP.css v0.2.6（MIT，见 assets/vendor/xpcss/LICENSE）
+   XP.css 提供窗口 / 标题栏 / 按钮 / 滚动条本体；
+   本文件把站点布局配色改成 XP 蓝色 Luna 桌面风格。
+   只在 html[data-ui="xp"] 时生效。
+   ============================================================ */
+
+html[data-ui="xp"] {
+  color-scheme: light;
+  --bg: #3a6ea5;
+  --bg-2: #3a6ea5;
+  --bar: #0058e6;
+  --panel: #ece9d8;
+  --panel-2: #f6f4e8;
+  --line: #7a9e3f;
+  --line-soft: #d6d2bd;
+  --text: #1a1a1a;
+  --muted: #444;
+  --dim: #666;
+  --accent: #0058e6;
+  --accent-2: #2ea42e;
+  --warn: #b5651d;
+  --danger: #c0392b;
+  --grid-line: transparent;
+  --topbar-h: 38px;
+  --taskbar-h: 46px;
+  --sans: Tahoma, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --mono: Consolas, "Courier New", monospace;
+}
+
+html[data-ui="xp"],
+html[data-ui="xp"] body {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  -webkit-font-smoothing: none;
+}
+
+/* XP 桌面：经典蓝天 + 绿坡（纯 CSS，无外部图片） */
+html[data-ui="xp"] body,
+html[data-ui="xp"] body::before {
+  background:
+    linear-gradient(180deg,
+      #1b3f7b 0%, #3a78c2 26%, #6aa4e0 52%,
+      #8fc06a 53%, #5a9e3c 72%, #3f7f2c 100%);
+}
+
+html[data-ui="xp"] a { color: #0033cc; text-decoration: underline; }
+html[data-ui="xp"] a:hover { color: #cc0000; }
+
+/* ---------- 顶栏 ---------- */
+html[data-ui="xp"] .topbar {
+  background: linear-gradient(180deg, #3f8cf5 0%, #1b5fd0 48%, #1951b8 52%, #2e75e6 100%);
+  color: #fff;
+  border: 0;
+  border-bottom: 1px solid #0d3f92;
+}
+html[data-ui="xp"] .app-icon {
+  background: linear-gradient(180deg, #ffd35c, #e59a17);
+  color: #5a2b00;
+  border-radius: 4px;
+}
+html[data-ui="xp"] .crumb { color: #fff; }
+html[data-ui="xp"] .crumb b { color: #ffe98a; }
+html[data-ui="xp"] .sys-info { color: #eaf2ff; }
+html[data-ui="xp"] .sys-info .ok { color: #b7ff9b; }
+html[data-ui="xp"] .icon-btn {
+  background: linear-gradient(180deg, #4a8ff0, #2358bd);
+  border: 1px solid #123a86;
+  border-radius: 3px;
+  color: #fff;
+}
+html[data-ui="xp"] .ui-toggle {
+  width: auto;
+  min-width: 26px;
+  padding: 0 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe98a;
+  cursor: pointer;
+}
+html[data-ui="xp"] .ui-toggle:hover { background: linear-gradient(180deg, #6aa4f5, #3568d0); }
+
+/* ---------- 侧栏 ---------- */
+html[data-ui="xp"] .shortcuts {
+  background: #fff;
+  border-right: 1px solid #8e9bb0;
+  color: #000;
+}
+html[data-ui="xp"] .shortcut {
+  color: #0033cc;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+html[data-ui="xp"] .shortcut:hover {
+  background: #316ac5;
+  color: #fff;
+}
+html[data-ui="xp"] .shortcut .s-ico {
+  background: linear-gradient(180deg, #f9d65c, #e09b12);
+  color: #5a2b00;
+  border: 1px solid #b8790a;
+  border-radius: 3px;
+}
+html[data-ui="xp"] .side-label,
+html[data-ui="xp"] .side-foot { color: #555; }
+
+/* ---------- XP 窗口（窗口本体由 XP.css 提供，这里只微调站位）---------- */
+html[data-ui="xp"] .window.win {
+  background: var(--panel);
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+html[data-ui="xp"] .window.win .title-bar {
+  min-height: 26px;
+  padding: 3px 4px 3px 7px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #4a93f5 0%, #2059c8 46%, #1746a8 54%, #3577df 100%);
+}
+html[data-ui="xp"] .window.win .title-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0,0,0,.35);
+}
+html[data-ui="xp"] .window.win .w-path {
+  color: #cfe0ff;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  margin-left: 8px;
+}
+html[data-ui="xp"] .title-icon { width: 16px; height: 16px; image-rendering: pixelated; }
+html[data-ui="xp"] .window.win .title-bar-controls { gap: 2px; align-items: center; }
+html[data-ui="xp"] .window.win .title-bar-controls button { width: 21px; height: 21px; }
+html[data-ui="xp"] .window-body.win-body {
+  margin: 0;
+  padding: 14px;
+  background: var(--panel);
+  color: #000;
+}
+
+/* ---------- 按钮 / 控件 ---------- */
+html[data-ui="xp"] .btn,
+html[data-ui="xp"] .filter-chip,
+html[data-ui="xp"] .like-btn,
+html[data-ui="xp"] .restore-win,
+html[data-ui="xp"] .to-top {
+  border: 1px solid #24579e;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fdfdfd 0%, #f0f3f8 46%, #e2e8f2 54%, #d7e0ee 100%);
+  color: #16243b;
+  font-family: var(--sans);
+  font-size: 11px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+  text-decoration: none;
+}
+html[data-ui="xp"] .btn:hover,
+html[data-ui="xp"] .filter-chip:hover,
+html[data-ui="xp"] .like-btn:hover {
+  background: linear-gradient(180deg, #fff6d8, #ffe9a8);
+  border-color: #c08a1e;
+  transform: none;
+  text-decoration: none;
+}
+html[data-ui="xp"] .btn:active,
+html[data-ui="xp"] .filter-chip:active { background: linear-gradient(180deg, #ffe1a0, #ffd070); }
+html[data-ui="xp"] .btn-primary { outline: 2px solid #3f8cf5; outline-offset: 1px; font-weight: 700; }
+html[data-ui="xp"] .filter-chip.active {
+  background: linear-gradient(180deg, #4a93f5, #2059c8);
+  color: #fff;
+  border-color: #123a86;
+}
+
+/* ---------- 内容区 ---------- */
+html[data-ui="xp"] .hero h1 em { color: #0058e6; }
+html[data-ui="xp"] .lead { color: #222; }
+html[data-ui="xp"] .terminal,
+html[data-ui="xp"] .code-block {
+  border: 2px solid;
+  border-color: #7a9e3f #fff #fff #7a9e3f;
+  background: #000;
+  color: #00ff66;
+}
+html[data-ui="xp"] .stat-grid .stat {
+  background: linear-gradient(180deg, #fff, #e6ecf5);
+  border: 1px solid #9db4d0;
+  border-radius: 5px;
+  color: #000;
+}
+html[data-ui="xp"] .stat strong { color: #0058e6; }
+html[data-ui="xp"] .stat span { color: #444; }
+html[data-ui="xp"] .proj-thumb { background: #fff; border-bottom: 1px solid #c3ccd9; }
+html[data-ui="xp"] .status,
+html[data-ui="xp"] .tag {
+  background: linear-gradient(180deg, #fff, #eef1f6);
+  border: 1px solid #a9b8cc;
+  border-radius: 3px;
+  color: #333;
+}
+html[data-ui="xp"] .status.done { color: #1a7a1a; }
+html[data-ui="xp"] .status.wip { color: #a35b00; }
+html[data-ui="xp"] .progress { border: 1px solid #9db4d0; border-radius: 3px; background: #fff; }
+html[data-ui="xp"] .progress span {
+  background: linear-gradient(180deg, #6fd26a, #2ea42e);
+}
+html[data-ui="xp"] .section-title,
+html[data-ui="xp"] .section-sub,
+html[data-ui="xp"] .kicker { color: #123; }
+html[data-ui="xp"] .kicker { color: #0058e6; }
+html[data-ui="xp"] .link-more { color: #0033cc; }
+html[data-ui="xp"] .note { background: #ffffe1; border-left-color: #0058e6; color: #000; }
+html[data-ui="xp"] .foot-note { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+html[data-ui="xp"] .foot-note a { color: #ffe98a; }
+html[data-ui="xp"] .search-input {
+  border: 1px solid #7a9e3f;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- 开始菜单 / 任务栏 ---------- */
+html[data-ui="xp"] .taskbar {
+  height: var(--taskbar-h);
+  border: 0;
+  border-top: 2px solid #5a9cf0;
+  background: linear-gradient(180deg, #3f8cf5 0%, #1b5fd0 45%, #174fb4 55%, #2a6fd8 100%);
+  color: #fff;
+  box-shadow: 0 -2px 6px rgba(0,0,0,.25);
+}
+html[data-ui="xp"] .start-btn {
+  border: 1px solid #2e7a1f;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(180deg, #7ede5a 0%, #4cb932 45%, #2e9420 55%, #3aa827 100%);
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0,0,0,.4);
+  box-shadow: none;
+  padding-left: 10px;
+  padding-right: 12px;
+}
+html[data-ui="xp"] .start-btn svg { color: #fff; }
+html[data-ui="xp"] .task-item {
+  border: 1px solid #0d3f92;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4a90ef, #2257c0);
+  color: #fff;
+  box-shadow: none;
+}
+html[data-ui="xp"] .task-item.active { background: linear-gradient(180deg, #2c4e8c, #1b3a72); font-weight: 700; }
+html[data-ui="xp"] .t-ico { background: #fff; color: #0058e6; border-radius: 2px; }
+html[data-ui="xp"] .tray {
+  border: 1px solid #0d3f92;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #35c8e8, #1a9fc4);
+  color: #fff;
+}
+html[data-ui="xp"] .start-menu {
+  border: 1px solid #083b8c;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+  box-shadow: 3px 3px 12px rgba(0,0,0,.35);
+  color: #000;
+  padding: 0;
+  overflow: hidden;
+}
+html[data-ui="xp"] .start-menu h4 {
+  background: linear-gradient(180deg, #3f8cf5, #1746a8);
+  color: #fff;
+  padding: 8px 10px;
+  margin: 0;
+  border-radius: 5px 5px 0 0;
+}
+html[data-ui="xp"] .start-menu a { color: #000; padding: 7px 10px; }
+html[data-ui="xp"] .start-menu a:hover { background: #316ac5; color: #fff; text-decoration: none; }
+html[data-ui="xp"] .start-menu a span {
+  background: #d6e6ff;
+  color: #0058e6;
+  border: 1px solid #8fb4e8;
+  border-radius: 3px;
+}
+html[data-ui="xp"] .start-menu hr { border-color: #c3ccd9; }
+
+/* ---------- 文章 / 其他 ---------- */
+html[data-ui="xp"] .article h1,
+html[data-ui="xp"] .article h2,
+html[data-ui="xp"] .article h3 { color: #12253f; }
+html[data-ui="xp"] .article-cover { border: 1px solid #9db4d0; border-radius: 4px; }
+html[data-ui="xp"] .toc { background: #f3f6fb; border: 1px solid #c3ccd9; border-radius: 4px; }
+html[data-ui="xp"] .toc a { color: #0033cc; }
+html[data-ui="xp"] .toc a:hover { background: #316ac5; color: #fff; }
+html[data-ui="xp"] .identity {
+  border: 1px solid #123a86;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #3f8cf5, #1746a8);
+  color: #fff;
+}
+html[data-ui="xp"] .s-logo { border-radius: 4px; background: #0058e6; color: #fff; }
+html[data-ui="xp"] .like-btn.liked { color: #0058e6; }
+html[data-ui="xp"] .win.collapsed .w-title::after { color: #999; }
+
+/* ---------- XP 滚动条 ---------- */
+html[data-ui="xp"]::-webkit-scrollbar { width: 16px; height: 16px; background: #ece9d8; }
+html[data-ui="xp"]::-webkit-scrollbar-thumb { background: #c3c3c0; border: 1px solid #fff; border-radius: 8px; }
+html[data-ui="xp"]::-webkit-scrollbar-track { background: #f5f5f0; }
+
+@media (max-width: 620px) {
+  html[data-ui="xp"] .window-body.win-body { padding: 10px; }
+  html[data-ui="xp"] .window.win .w-path { display: none; }
+}

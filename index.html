@@ -1,217 +1,246 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-ui="95">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070b18">
-  <meta name="description" content="智宸叫HUG 的个人博客：UE5 游戏开发日志、半成品项目、赛事成品与 HW Studios 作品入口。">
-  <title>HUG Liquid Blog · 智宸叫HUG</title>
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="智宸叫HUG 的个人终端：项目档案、开发日志、赛事成品与 HW Studios 入口。">
+  <title>ZC CONSOLE · 智宸的开发终端</title>
+  <link rel="icon" type="image/x-icon" href="assets/img/icons/w95_12.ico">
+  <link rel="stylesheet" href="assets/vendor/98css/98.css" data-ui-css="95">
+  <link rel="stylesheet" href="assets/vendor/xpcss/XP.css" data-ui-css="xp" disabled>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/classic.css" data-ui-css="95">
+  <link rel="stylesheet" href="assets/css/xp.css" data-ui-css="xp" disabled>
+  <script>
+    (function () {
+      var u = "";
+      try {
+        var q = new URLSearchParams(location.search).get("ui");
+        if (q === "xp" || q === "95") u = q;
+      } catch (e) {}
+      if (!u) { try { u = localStorage.getItem("zc-console-ui") || ""; } catch (e) {} }
+      if (!u) { try { var m = String(window.name || "").match(/zc-ui=(xp|95)/); if (m) u = m[1]; } catch (e) {} }
+      if (u !== "xp") u = "95";
+      document.documentElement.setAttribute("data-ui", u);
+      var links = document.querySelectorAll("link[data-ui-css]");
+      for (var i = 0; i < links.length; i++) {
+        links[i].disabled = links[i].getAttribute("data-ui-css") !== u;
+      }
+    })();
+  </script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="blob-a"></span>
-    <span class="blob-b"></span>
-    <span class="blob-c"></span>
-  </div>
-
-  <header class="site-header glass container">
-    <a class="brand" href="index.html" aria-label="HUG Liquid Blog 首页">
-      <span class="brand-mark">H</span>
-      <span class="brand-text">HUG Liquid Blog<small>智宸叫HUG · 个人站点</small></span>
-    </a>
-    <nav class="site-nav" id="siteNav" aria-label="主导航">
-      <a href="index.html">首页</a>
-      <a href="posts.html">文章</a>
-      <a href="works.html">作品</a>
-      <a href="about.html">关于</a>
-      <a href="social.html">社交</a>
-    </nav>
-    <div class="header-actions">
+  <div class="topbar">
+    <span class="app-icon">ZC</span>
+    <span class="crumb">ZC:\<b>HOME</b></span>
+    <span class="sys-info">
+      <span class="ok">SYS:OK</span>
+      <span class="hide-sm">15 PROJECTS INDEXED</span>
+      <button class="icon-btn ui-toggle" id="uiToggle" type="button" aria-label="切换界面样式" title="切换 Windows 95 / XP 界面"><span id="uiToggleLabel">95</span></button>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+    </span>
+  </div>
+
+  <aside class="shortcuts">
+    <p class="side-label">QUICK ACCESS</p>
+    <a class="shortcut" href="index.html"><span class="s-ico">01</span>首页终端</a>
+    <a class="shortcut" href="posts.html"><span class="s-ico">02</span>开发日志</a>
+    <a class="shortcut" href="works.html"><span class="s-ico">03</span>项目档案</a>
+    <a class="shortcut" href="about.html"><span class="s-ico">04</span>关于我</a>
+    <a class="shortcut" href="social.html"><span class="s-ico">05</span>社交入口</a>
+    <div class="side-foot">
+      USER: 智宸叫HUG<br>
+      SITE: <b>HW STUDIOS</b><br>
+      BUILD: <b>2026.12</b>
     </div>
-  </header>
+  </aside>
 
-  <main>
-    <section class="hero container">
-      <div class="hero-copy reveal">
-        <span class="eyebrow"><span class="status-dot"></span> LIQUID GLASS · iOS 27 INSPIRED</span>
-        <h1>你好，我是<br><span class="gradient-text">智宸 / HUG</span></h1>
-        <p class="lead">独立游戏开发者、B站 UP 主。正在做校园战术射击游戏，也把踩过的坑写成文章。这里有个人半成品项目、赛事成品，以及 HW Studios 的所有尝试。</p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="works.html">
-            查看作品
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="btn btn-ghost" href="posts.html">读开发日志</a>
-        </div>
-      </div>
-
-      <div class="hero-visual reveal">
-        <div class="profile-panel glass">
-          <div class="profile-top">
-            <div class="profile-orb">HUG</div>
-            <div>
-              <strong>智宸叫HUG</strong>
-              <span>游戏开发 / 内容创作</span>
+  <main class="workspace">
+    <div class="wrap">
+      <section class="hero-grid">
+        <div class="window win hero reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_12.ico" width="16" height="16" alt=""><span class="w-title">system_overview.exe</span><span class="w-path">C:\ZC\HOME</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="window-body win-body">
+            <h1>你好，这里是<br><em>ZC CONSOLE</em></h1>
+            <p class="lead">智宸叫HUG 的个人终端。这里放真实的项目进度、能玩的版本、踩过的坑，以及 HW Studios 的全部尝试。没有概念图，截图就是当前样子。</p>
+            <div class="terminal" aria-label="终端示例">
+              <div><span class="cmd">ZC:\&gt;</span> dir /projects</div>
+              <div>[15] 项目已索引 · [06] 可玩成品已归档</div>
+              <div><span class="cmd">ZC:\&gt;</span> whoami</div>
+              <div>智宸叫HUG · 独立开发者 / B站 UP 主</div>
+              <div><span class="cmd">ZC:\&gt;</span> status</div>
+              <div><span class="warn">RUNNING:</span> 智谋疆场 · SchoolWars · noteOS <span class="cur">_</span></div>
+            </div>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="works.html">打开项目档案
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn" href="play/index.html" target="_blank" rel="noopener">直接试玩成品
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn" href="posts.html">阅读开发日志</a>
             </div>
           </div>
-          <div class="profile-lines" aria-hidden="true">
-            <div class="profile-line"></div>
-            <div class="profile-line"></div>
-            <div class="profile-line"></div>
+        </div>
+
+        <div class="window win reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_18.ico" width="16" height="16" alt=""><span class="w-title">task_manager.exe</span><span class="w-path">LIVE</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="window-body win-body">
+            <p class="kicker">RUNNING PROCESSES</p>
+            <div class="proc"><b>智谋疆场</b><span class="run">RUNNING</span></div>
+            <div class="proc"><b>SchoolWars</b><span class="wip">WIP 62%</span></div>
+            <div class="proc"><b>解码地球·智慧家园</b><span class="done">FINISHED</span></div>
+            <div class="proc"><b>音效板</b><span class="done">READY</span></div>
+            <div class="proc"><b>图片屏蔽器</b><span class="done">READY</span></div>
+            <div class="proc"><b>方块跑酷 DEMO</b><span class="wip">DEMO</span></div>
+            <div class="progress" aria-label="总体进度"><span style="width:68%"></span></div>
           </div>
-          <div class="profile-bottom">
-            <span class="badge badge-accent">UE5</span>
-            <span class="badge badge-violet">C++</span>
-            <span class="badge badge-pink">Web</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="stat-grid reveal">
+          <div class="stat"><strong>15</strong><span>已归档项目</span></div>
+          <div class="stat"><strong>02</strong><span>赛事成品</span></div>
+          <div class="stat"><strong>03</strong><span>实用小工具</span></div>
+          <div class="stat"><strong>01</strong><span>工作室站点</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">FEATURED / 精选项目</p>
+            <h2 class="section-title">最近在跑的东西</h2>
+            <p class="section-sub">都是本地真实文件，封面直接用项目截图。</p>
+          </div>
+          <a class="link-more" href="works.html">全部 15 个项目
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="window win-grid">
+          <article class="window win proj-card reveal">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_24.ico" width="16" height="16" alt=""><span class="w-title">智谋疆场.html</span><span class="w-path">GAME</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="proj-thumb"><img src="assets/img/zhiqiang-battle.png" alt="智谋疆场 战场实机截图" loading="lazy"></div>
+            <div class="window-body win-body">
+              <div class="card-top"><span class="status done">成品 · 可玩</span><span class="card-date">2026-11</span></div>
+              <h3>智谋疆场</h3>
+              <p>未来科技战争即时战略。指挥步兵、机甲、无人机与导弹车，单文件 HTML 双击就能玩。</p>
+              <div class="tag-row"><span class="tag">HTML</span><span class="tag">RTS</span><span class="tag">单文件</span></div>
+              <a class="card-link" href="post.html?id=zhiqiang">打开复盘
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="window win proj-card reveal">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_25.ico" width="16" height="16" alt=""><span class="w-title">competition_final.png</span><span class="w-path">JAM</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="proj-thumb"><img src="assets/img/competition-green.png" alt="解码地球·智慧家园 参赛海报" loading="lazy"></div>
+            <div class="window-body win-body">
+              <div class="card-top"><span class="status done">赛事成品</span><span class="card-date">2026-05</span></div>
+              <h3>解码地球·智慧家园</h3>
+              <p>全国青少年劳动技能与智能设计大赛参赛项目：用 Python 与 AI 分析社区绿植数据。</p>
+              <div class="tag-row"><span class="tag">Python</span><span class="tag">AI</span><span class="tag">赛事</span></div>
+              <a class="card-link" href="post.html?id=green-earth">查看记录
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="window win proj-card reveal">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_25.ico" width="16" height="16" alt=""><span class="w-title">school_track.png</span><span class="w-path">WIP</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="proj-thumb"><img src="assets/img/school-track.png" alt="SchoolWars 校园灰盒地图截图" loading="lazy"></div>
+            <div class="window-body win-body">
+              <div class="card-top"><span class="status wip">开发中 62%</span><span class="card-date">2026-09</span></div>
+              <h3>SchoolWars</h3>
+              <p>UE5 校园战术射击原型。椭圆跑道、地下空间、掩体路线目前处在灰盒验证阶段。</p>
+              <div class="tag-row"><span class="tag">UE5</span><span class="tag">FPS</span><span class="tag">灰盒</span></div>
+              <div class="progress"><span style="width:62%"></span></div>
+              <a class="card-link" href="post.html?id=schoolwars">进度日志
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">RECENT LOGS</p>
+            <h2 class="section-title">日志更新</h2>
+          </div>
+          <a class="link-more" href="posts.html">全部文章
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="window win-grid">
+          <a class="window win reveal" href="post.html?id=zhiqiang">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">2026-11-30.md</span><span class="w-path">8 MIN</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="window-body win-body"><h3 style="margin:0 0 8px;font-size:15px">智谋疆场：把未来战场塞进一个 HTML</h3><p style="margin:0;color:var(--muted);font-size:12px;line-height:1.7">地图、单位、HUD 与单文件交付的取舍。</p></div>
+          </a>
+          <a class="window win reveal" href="post.html?id=tools">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">2026-07-22.md</span><span class="w-path">6 MIN</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="window-body win-body"><h3 style="margin:0 0 8px;font-size:15px">音效板与图片屏蔽器</h3><p style="margin:0;color:var(--muted);font-size:12px;line-height:1.7">两个只用本地配置的小工具。</p></div>
+          </a>
+          <a class="window win reveal" href="post.html?id=noteos">
+            <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_2.ico" width="16" height="16" alt=""><span class="w-title">2026-09-13.md</span><span class="w-path">5 MIN</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+            <div class="window-body win-body"><h3 style="margin:0 0 8px;font-size:15px">noteOS：把解谜写进一个 HTML</h3><p style="margin:0;color:var(--muted);font-size:12px;line-height:1.7">一块终端、一条隐藏线、一串异常输出。</p></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="window win reveal">
+          <div class="title-bar"><div class="title-bar-text"><img class="title-icon" src="assets/img/icons/w95_14.ico" width="16" height="16" alt=""><span class="w-title">contacts.lnk</span><span class="w-path">EXTERNAL</span></div><div class="title-bar-controls"><button class="w-min" type="button" aria-label="Minimize" title="最小化"></button><button class="w-max" type="button" aria-label="Maximize" title="最大化"></button><button class="w-close" type="button" aria-label="Close" title="关闭"></button></div></div>
+          <div class="window-body win-body">
+            <p class="kicker">FIND ME</p>
+            <h2 class="section-title">外部入口</h2>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="https://space.bilibili.com/582736285" target="_blank" rel="noopener">B站 · 智宸叫HUG</a>
+              <a class="btn" href="https://hwstudios6666.github.io" target="_blank" rel="noopener">HW Studios 官网</a>
+              <a class="btn" href="social.html">全部社交入口</a>
+            </div>
           </div>
         </div>
-        <div class="float-chip one glass">B站 · 智宸叫HUG<b>开发日常 / 游戏实机</b></div>
-        <div class="float-chip two glass">HW Studios<b>hwstudios6666.github.io</b></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="container" aria-label="站点概览">
-      <div class="stats reveal">
-        <div class="stat glass"><strong>4+</strong><span>公开项目</span></div>
-        <div class="stat glass"><strong>1+</strong><span>赛事成品</span></div>
-        <div class="stat glass"><strong>UE5</strong><span>主攻引擎</span></div>
-        <div class="stat glass"><strong>B站</strong><span>智宸叫HUG</span></div>
-      </div>
-    </section>
-
-    <section class="section container">
-      <div class="section-head reveal">
-        <div>
-          <p class="section-kicker">FEATURED WORK</p>
-          <h2 class="section-title">精选作品</h2>
-          <p class="section-sub">半成品与成品都放在这里，不包装，也不藏着。</p>
-        </div>
-        <a class="link-more" href="works.html">全部作品
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
-
-      <div class="grid grid-3">
-        <article class="card glass reveal">
-          <div class="card-thumb"><img src="assets/img/project-schoolwars.svg" alt="SchoolWars 校园 FPS 项目示意图" loading="lazy"></div>
-          <div class="card-head"><span class="badge badge-accent">半成品项目</span><span class="meta">UE5 · 2026</span></div>
-          <h3>SchoolWars · 校园战术射击</h3>
-          <p>校园题材 FPS 原型，目标是对标 PUBG 的搜刮与交火节奏。大厅、移动、武器和灰盒地图已串通。</p>
-          <div class="tag-row"><span class="tag">UE5 C++</span><span class="tag">灰盒验证</span><span class="tag">持续开发</span></div>
-          <a class="card-link" href="post.html?id=devlog">查看开发日志
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </article>
-
-        <article class="card glass reveal">
-          <div class="card-thumb"><img src="assets/img/project-jam.svg" alt="48 小时赛事成品示意图" loading="lazy"></div>
-          <div class="card-head"><span class="badge badge-violet">赛事成品</span><span class="meta">GAME JAM · 48H</span></div>
-          <h3>48 小时赛事成品 Demo</h3>
-          <p>短局、强对抗、规则一眼能懂的比赛提交版本。核心循环是出生、抢点、占点与结算。</p>
-          <div class="tag-row"><span class="tag">完整可玩</span><span class="tag">复盘文章</span><span class="tag">限时开发</span></div>
-          <a class="card-link" href="post.html?id=game-jam">阅读复盘
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </article>
-
-        <article class="card glass reveal">
-          <div class="card-thumb"><img src="assets/img/project-studio.svg" alt="HW Studios 网站示意图" loading="lazy"></div>
-          <div class="card-head"><span class="badge badge-pink">工作室网站</span><span class="meta">GITHUB PAGES</span></div>
-          <h3>HW Studios</h3>
-          <p>工作室的对外主页，用来沉淀作品、工具与开发记录。本站与工作室站点互相引流。</p>
-          <div class="tag-row"><span class="tag">静态站点</span><span class="tag">作品集</span><span class="tag">持续更新</span></div>
-          <a class="card-link" href="https://hwstudios6666.github.io" target="_blank" rel="noopener">访问网站
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section container">
-      <div class="section-head reveal">
-        <div>
-          <p class="section-kicker">LATEST NOTES</p>
-          <h2 class="section-title">最近文章</h2>
-          <p class="section-sub">开发日志、技术笔记和赛事复盘。</p>
-        </div>
-        <a class="link-more" href="posts.html">全部文章
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
-
-      <div class="grid grid-3">
-        <a class="card glass reveal" href="post.html?id=ue5-fps">
-          <div class="card-head"><span class="badge badge-accent">UE5</span><span class="meta">2026-11-28</span></div>
-          <h3>从零搭一个能跑的校园 FPS 原型</h3>
-          <p>先让“进图、找枪、交火、结算”跑通，再谈内容量。</p>
-          <div class="tag-row"><span class="tag">8 分钟</span><span class="tag">开发日志</span></div>
-        </a>
-        <a class="card glass reveal" href="post.html?id=glass-ui">
-          <div class="card-head"><span class="badge badge-violet">Web</span><span class="meta">2026-11-20</span></div>
-          <h3>把 iOS 液态玻璃搬进网页</h3>
-          <p>光斑、半透明面板和模糊，三件事做出玻璃质感。</p>
-          <div class="tag-row"><span class="tag">6 分钟</span><span class="tag">CSS</span></div>
-        </a>
-        <a class="card glass reveal" href="post.html?id=game-jam">
-          <div class="card-head"><span class="badge badge-pink">赛事</span><span class="meta">2026-10-12</span></div>
-          <h3>48 小时赛事成品复盘</h3>
-          <p>内容少不可怕，可怕的是关键时刻掉链子。</p>
-          <div class="tag-row"><span class="tag">7 分钟</span><span class="tag">复盘</span></div>
-        </a>
-      </div>
-    </section>
-
-    <section class="section container">
-      <div class="section-head reveal">
-        <div>
-          <p class="section-kicker">FOLLOW & CONNECT</p>
-          <h2 class="section-title">找到我</h2>
-          <p class="section-sub">交流游戏开发、看实机视频，或者只是打个招呼。</p>
-        </div>
-        <a class="link-more" href="social.html">全部入口
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
-      <div class="grid grid-3">
-        <a class="card glass reveal" href="https://search.bilibili.com/all?keyword=%E6%99%BA%E5%AE%B8%E5%8F%ABHUG" target="_blank" rel="noopener">
-          <span class="badge badge-accent">B站</span>
-          <h3>智宸叫HUG</h3>
-          <p>开发日常、游戏实机与项目进度。</p>
-        </a>
-        <a class="card glass reveal" href="https://hwstudios6666.github.io" target="_blank" rel="noopener">
-          <span class="badge badge-violet">工作室</span>
-          <h3>HW Studios</h3>
-          <p>hwstudios6666.github.io</p>
-        </a>
-        <a class="card glass reveal" href="social.html">
-          <span class="badge badge-pink">更多</span>
-          <h3>社交与联系方式</h3>
-          <p>账号、入口和合作交流方式都在这里。</p>
-        </a>
-      </div>
-    </section>
+      <footer class="foot-note">
+        <span>ZC CONSOLE · 原生 HTML / CSS / JavaScript · 无框架无 CDN</span>
+        <span><a href="social.html">社交</a> · <a href="works.html">项目</a> · <a href="posts.html">日志</a></span>
+      </footer>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© 2026 HUG Liquid Blog · 智宸叫HUG · 原生 HTML / CSS / JavaScript</span>
-      <div class="footer-links">
-        <a href="https://hwstudios6666.github.io" target="_blank" rel="noopener">HW Studios</a>
-        <a href="https://search.bilibili.com/all?keyword=%E6%99%BA%E5%AE%B8%E5%8F%ABHUG" target="_blank" rel="noopener">B站</a>
-        <a href="social.html">更多入口</a>
-      </div>
-    </div>
-  </footer>
+  <div class="start-menu" id="startMenu">
+    <h4>START / 快速跳转</h4>
+    <a href="index.html"><span>01</span>首页终端</a>
+    <a href="posts.html"><span>02</span>开发日志</a>
+    <a href="works.html"><span>03</span>项目档案</a>
+    <a href="about.html"><span>04</span>关于我</a>
+    <a href="social.html"><span>05</span>社交入口</a>
+    <hr>
+    <a href="https://space.bilibili.com/582736285" target="_blank" rel="noopener"><span>B</span>B站 · 智宸叫HUG</a>
+    <a href="https://hwstudios6666.github.io" target="_blank" rel="noopener"><span>HW</span>HW Studios</a>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn" id="startBtn" type="button" aria-label="开始菜单" aria-expanded="false" aria-controls="startMenu">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+    </button>
+    <a class="task-item" href="index.html"><span class="t-ico">01</span><span>首页</span></a>
+    <a class="task-item" href="posts.html"><span class="t-ico">02</span><span>日志</span></a>
+    <a class="task-item" href="works.html"><span class="t-ico">03</span><span>项目</span></a>
+    <a class="task-item" href="about.html"><span class="t-ico">04</span><span>关于</span></a>
+    <a class="task-item" href="social.html"><span class="t-ico">05</span><span>社交</span></a>
+    <div class="tray"><span class="net">NET:ONLINE</span><span class="hide-sm" data-clock>----</span></div>
+  </div>
 
   <button class="to-top" id="toTop" type="button" aria-label="返回顶部">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>

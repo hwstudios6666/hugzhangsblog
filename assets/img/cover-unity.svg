@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071019"/>
+      <stop offset="1" stop-color="#10242e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg4)"/>
+  <g stroke="#16324a" stroke-width="1">
+    <path d="M0 40h640M0 80h640M0 120h640M0 160h640M0 200h640M0 240h640M0 280h640M0 320h640"/>
+    <path d="M40 0v360M80 0v360M120 0v360M160 0v360M200 0v360M240 0v360M280 0v360M320 0v360M360 0v360M400 0v360M440 0v360M480 0v360M520 0v360M560 0v360M600 0v360"/>
+  </g>
+  <rect x="58" y="54" width="524" height="252" rx="8" fill="#0b1522" stroke="#2f4d68" stroke-width="2"/>
+  <rect x="58" y="54" width="524" height="34" rx="8" fill="#152b3f"/>
+  <rect x="58" y="82" width="524" height="6" fill="#152b3f"/>
+  <text x="82" y="77" font-family="Consolas, monospace" font-size="15" fill="#9fc5e8">SampleScene.unity</text>
+  <g fill="#24415c">
+    <rect x="82" y="248" width="110" height="34"/><rect x="206" y="214" width="110" height="68"/>
+    <rect x="330" y="180" width="110" height="102"/><rect x="454" y="238" width="110" height="44"/>
+  </g>
+  <g fill="#00d6c2">
+    <rect x="92" y="258" width="90" height="14"/><rect x="216" y="224" width="90" height="14"/>
+    <rect x="340" y="190" width="90" height="14"/><rect x="464" y="248" width="90" height="14"/>
+  </g>
+  <g fill="#4ea8ff">
+    <rect x="224" y="176" width="28" height="38"/><rect x="348" y="142" width="28" height="38"/>
+  </g>
+  <text x="82" y="128" font-family="Consolas, monospace" font-size="18" fill="#7fa8cc">2D PLATFORMER / TEMPLATE REBUILD</text>
+  <text x="82" y="156" font-family="Consolas, monospace" font-size="13" fill="#55799b">UNITY · C# · TILEMAP · GAMEPLAY SCRIPT</text>
+</svg>
