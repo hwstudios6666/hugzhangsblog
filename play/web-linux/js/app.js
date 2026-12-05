@@ -27,7 +27,6 @@
     btnPowerMenu: $("btn-power-menu"),
     novaTools: $("nova-tools"),
     novaFs: $("nova-fullscreen"),
-    novaArcade: $("nova-arcade"),
     tbClock: $("tb-clock"),
     tbDate: $("tb-date"),
     tbNet: $("tb-net"),
@@ -38,7 +37,6 @@
   const REAL_DESKTOP = new URLSearchParams(location.search).get("mode") !== "fast";
   const STATE = { OFF: "off", STARTING: "starting", ON: "on", SAVING: "saving" };
   // 博客版才有分片清单（Toy 版只有单个 .data）；广告/引流由版本标记控制
-  const BLOG_EDITION = true; // __BLOG_EDITION__  pack.py 会在 Toy 版替换成 false
   let state = STATE.OFF;
   let emulator = null;
   let isoBufferReady = null;   // 分片拼接后的 ArrayBuffer 缓存
@@ -133,7 +131,6 @@
   // 坑：清单里存的是纯文件名，fetch 相对的是「页面」而不是「清单所在目录」，
   //     必须补上 images/ 前缀，否则 404。
   async function assembleISO(){
-    if(!BLOG_EDITION)return null;
     if(isoBufferReady)return isoBufferReady;
     let hasManifest=false;
     try{
@@ -260,7 +257,7 @@
         if(c&&c.width>=640&&c.height>=480){
           clearInterval(xiv);clearTimeout(xTimeout);
           setStatus(STATE.ON);setNet(true);blinkHdd();
-          unlockAch("boot");unlockAch("net");
+          
           klog("[boot] X11 framebuffer ready · "+c.width+"x"+c.height,"ok");
           fitRealScreen();
           el.realScreen.tabIndex=0;
@@ -321,7 +318,7 @@
     sendRaw(cmd); setTimeout(enter,120);
     const sc=$("screen-container");if(sc)sc.focus();
     if(notify!==false)toast("已输入: "+cmd);
-    unlockAch("terminal");
+    
   }
 
   async function powerOn(useSave,key){
@@ -352,7 +349,7 @@
       if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();setStatus(STATE.ON);saving=false;return;}
       showLoading("正在保存存档…","写入本机缓存",80);
       await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();setStatus(STATE.ON);
-      toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");unlockAch("save");
+      toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");
     }catch(e){console.error(e);hideLoading();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
     finally{saving=false;}
   }
@@ -374,7 +371,7 @@
     if(key==="nethelp"){openApp("help");return;}
     if(state!==STATE.ON){toast("请先开机","err");return;}
     if(!netReady){toast("网络还在连接中,稍等两秒","err");return;}
-    unlockAch("net");
+    
     const a=NET_APPS[key];if(!a)return;
     openApp("terminal");
     setTimeout(()=>sendCmd("clear; echo '>> "+a.label+" (来自互联网)'; echo; "+a.cmd+"; echo",false),250);
@@ -395,21 +392,10 @@
     save:{name:"存档管理",icon:"💾",win:480,hei:360,x:260,y:140,build:buildSave},
     about:{name:"关于本机",icon:"ⓘ",win:480,hei:400,x:280,y:100,build:buildAbout},
   };
-  // ---------- 博客完整版专属：游戏厅 / 音乐 / 小游戏 / 主题中心 / 成就 ----------
-  // __BLOCK_ARCADE_START__
-  if(BLOG_EDITION){
-    APPS.arcade={name:"游戏厅",icon:"🎮",win:560,hei:520,x:200,y:70,build:buildArcade};
-    APPS.music={name:"芯片音乐",icon:"🎵",win:520,hei:460,x:220,y:90,build:buildMusic};
-    APPS.tetris={name:"俄罗斯方块",icon:"🧱",win:400,hei:560,x:250,y:50,build:buildTetris};
-    APPS.mines={name:"扫雷",icon:"💣",win:420,hei:470,x:250,y:80,build:buildMines};
-    APPS.theme={name:"主题中心",icon:"🎨",win:560,hei:500,x:210,y:80,build:buildThemeCenter};
-    APPS.achieve={name:"成就",icon:"🏆",win:540,hei:500,x:230,y:70,build:buildAchievements};
-  }
-  // __BLOCK_ARCADE_END__
   // 真 X11 模式:Dock 放主机应用(Linux 桌面在底层,应用悬浮在上面)
   // 快速模式:保留原来的 Buildroot 终端套件
   const DOCK_APPS = REAL_DESKTOP
-    ? ["web","notes","calc","paint","snake","save","help","about"].concat(BLOG_EDITION?["arcade"]:[])
+    ? ["web","notes","calc","paint","snake","save","help","about"]
     : ["terminal","files","browser","help","monitor","save","about"];
   const DESKTOP_APPS = REAL_DESKTOP ? [] : ["help","browser","files","save"];
 
@@ -463,7 +449,7 @@
       }
       home.style.display="none";frame.style.display="block";
       try{frame.src=u;}catch(e){}
-      url.value=u;unlockAch("browser");
+      url.value=u;
     }
     body.querySelector(".web-go").addEventListener("click",()=>go(url.value));
     url.addEventListener("keydown",e=>{if(e.key==="Enter")go(url.value);});
@@ -603,7 +589,7 @@
       const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
       if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){
         dead=true;draw();
-        if(score>=5)unlockAch("snake");
+        if(score>=5)
         if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem("novaos-snake-best",String(best));}catch(e){}}
         return;
       }
@@ -681,8 +667,6 @@
         <li><b>🧮 计算器 / 🎨 画板 / 🐍 贪吃蛇</b> —— 闲着没事玩</li>
         <li>底层是 <b>TinyCore 真Linux X11 桌面</b>,点任务栏图标就能在真 Linux 里敲命令</li>
       </ol>
-      <h3>🎮 完整版专属：游戏厅</h3>
-      <p>点桌面右下角的 <b>🎮</b> 按钮（或 <b>⋯ → 游戏厅</b>），里面有<b>芯片音乐</b>(代码现场合成的 8-bit 旋律)、<b>俄罗斯方块</b>、<b>扫雷</b>、<b>贪吃蛇</b>、<b>主题中心</b>(一键换四套桌面主题)和<b>成就系统</b>。这些是博客完整版才有 —— B 站 Toy 版受体积限制没有。</p>
       <h3>联网是怎么回事</h3>
       <p>浏览器给虚拟机插了一张虚拟网卡并自动拿到 IP。你敲的 <code>wget</code> 请求由浏览器代发。受安全规则限制,只能访问开放跨域的公开接口 —— 侧栏 <b>联网应用</b> 里的都是实测能用的。</p>
       <h3>存档</h3>
@@ -732,243 +716,11 @@
     const l=document.getElementById("save-state-label"),s=document.getElementById("save-size-label"),q=document.getElementById("quota-fill");
     if(l){if(meta&&meta.size>0){l.textContent=meta.time?new Date(meta.time).toLocaleString("zh-CN",{hour12:false}):"有存档";s.textContent=fmtSize(meta.size);q.style.width=Math.min(100,(meta.size/SAVE_LIMIT)*100)+"%";}else{l.textContent="无";s.textContent="—";q.style.width="0%";}}
   }
-  // ---------- 成就系统 ----------
-  const ACHIEVEMENTS=[
-    {id:"boot",ico:"🚀",name:"开机大吉",desc:"第一次启动 NovaOS"},
-    {id:"net",ico:"🌐",name:"连上世界",desc:"虚拟机成功联网"},
-    {id:"terminal",ico:"⌨️",name:"命令行新手",desc:"打开终端敲一条命令"},
-    {id:"browser",ico:"🧭",name:"网上冲浪",desc:"用浏览器打开一个网页"},
-    {id:"game",ico:"🎮",name:"摸鱼大师",desc:"玩一次游戏厅里的小游戏"},
-    {id:"music",ico:"🎵",name:"节奏感",desc:"播放芯片音乐"},
-    {id:"theme",ico:"🎨",name:"装修工",desc:"换一次主题"},
-    {id:"snake",ico:"🐍",name:"贪吃蛇高手",desc:"贪吃蛇得分 ≥ 5"},
-    {id:"save",ico:"💾",name:"时光旅客",desc:"保存一次存档"},
-    {id:"full",ico:"⛶",name:"沉浸体验",desc:"开启全屏模式"},
-  ];
-  const ACH_KEY="novaos-achievements";
-  function getAch(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||"{}");}catch(e){return{};}}
-  function unlockAch(id){
-    if(!BLOG_EDITION)return;
-    const a=getAch();if(a[id])return;
-    const def=ACHIEVEMENTS.find(x=>x.id===id);if(!def)return;
-    a[id]=Date.now();try{localStorage.setItem(ACH_KEY,JSON.stringify(a));}catch(e){}
-    toast("🏆 成就解锁 · "+def.name,"ok");
-  }
-  function buildAchievements(body){
-    const a=getAch();const got=ACHIEVEMENTS.filter(x=>a[x.id]).length;
-    body.innerHTML=`<div class="app-pad">
-      <h2>成就 <span style="font-size:13px;color:var(--text-dim)">${got} / ${ACHIEVEMENTS.length}</span></h2>
-      <div class="subtitle">慢慢玩，都会解锁的</div>
-      <div class="ach-progress"><div style="width:${Math.round(got/ACHIEVEMENTS.length*100)}%"></div></div>
-      <div class="ach-grid">${ACHIEVEMENTS.map(x=>`<div class="ach-item${a[x.id]?" got":""}">
-        <div class="ach-ico">${a[x.id]?x.ico:"🔒"}</div>
-        <div class="ach-name">${x.name}</div>
-        <div class="ach-desc">${x.desc}</div>
-      </div>`).join("")}</div>
-    </div>`;
-  }
-  // ---------- 游戏厅入口 ----------
-  function buildArcade(body){
-    const items=[
-      ["music","🎵","芯片音乐","用代码现场合成的 8-bit 旋律，不联网也能听"],
-      ["tetris","🧱","俄罗斯方块","经典永不过时，键盘方向键操作"],
-      ["mines","💣","扫雷",'从 9×9 开始，右键插旗'],
-      ["snake","🐍","贪吃蛇","吃掉食物长大，别撞墙"],
-      ["theme","🎨","主题中心","四套桌面主题，点一下就换"],
-      ["achieve","🏆","成就","看看自己解锁了多少"],
-    ];
-    body.innerHTML=`<div class="app-pad">
-      <h2>游戏厅</h2><div class="subtitle">博客完整版专属 · 底层是真 Linux，上面这些是给你放松的</div>
-      <div class="arcade-grid">${items.map(([id,ico,name,desc])=>`<button class="arcade-tile" data-app="${id}">
-        <span class="arcade-ico">${ico}</span><span class="arcade-name">${name}</span><span class="arcade-desc">${desc}</span>
-      </button>`).join("")}</div>
-      <div class="callout"><b>小提示</b><br>这些小游戏和音乐都是网页层的应用，不会拖慢底下的 Linux。玩累了点右下角 ⋯ 回到系统。</div>
-    </div>`;
-    body.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>{
-      const id=b.dataset.app;unlockAch("game");openApp(id);
-    }));
-  }
-  // ---------- 芯片音乐（Web Audio 实时合成，零音频文件）----------
-  function buildMusic(body){
-    body.innerHTML=`<div class="music-app">
-      <div class="music-head"><span class="music-note">♫</span><div><div class="music-title">NOVA CHIPTUNE</div><div class="music-sub">纯代码合成 · 无需下载</div></div></div>
-      <div class="music-tracks"></div>
-      <div class="music-ctrl">
-        <button class="btn btn-primary music-play">▶ 播放</button>
-        <label class="music-vol">音量 <input type="range" min="0" max="100" value="35"></label>
-        <span class="music-status">已停止</span>
-      </div>
-      <div class="music-eq"></div>
-    </div>`;
-    const TRACKS=[
-      {name:"开机自检",bpm:132,notes:[64,67,71,76,71,67,64,59,62,67,71,74,71,67,62,59]},
-      {name:"深夜编码",bpm:104,notes:[57,60,64,69,64,60,57,55,59,62,67,62,59,55,52,55]},
-      {name:"像素世界",bpm:148,notes:[72,76,79,84,79,76,72,67,69,72,76,81,76,72,69,67]},
-    ];
-    let ctx=null,cur=0,timer=null,step=0,playing=false;
-    const tracksEl=body.querySelector(".music-tracks"),statusEl=body.querySelector(".music-status");
-    const playBtn=body.querySelector(".music-play"),volEl=body.querySelector(".music-vol input");
-    const eqEl=body.querySelector(".music-eq");
-    for(let i=0;i<16;i++){const b=document.createElement("span");eqEl.appendChild(b);}
-    const bars=eqEl.querySelectorAll("span");
-    TRACKS.forEach((t,i)=>{
-      const b=document.createElement("button");b.className="music-track"+(i===0?" on":"");
-      b.textContent=(i+1)+". "+t.name+" · "+t.bpm+" BPM";
-      b.addEventListener("click",()=>{cur=i;tracksEl.querySelectorAll(".music-track").forEach(x=>x.classList.remove("on"));b.classList.add("on");if(playing){clearInterval(timer);playSeq();}});
-      tracksEl.appendChild(b);
-    });
-    function noteHz(n){return 440*Math.pow(2,(n-69)/12);}
-    function beep(hz,dur){
-      if(!ctx)return;
-      const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
-      o.type="square";o.frequency.value=hz;
-      g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime((volEl.value/100)*0.18,t+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02);
-    }
-    function playSeq(){
-      const t=TRACKS[cur];step=0;
-      const tick=()=>{
-        const n=t.notes[step%t.notes.length];
-        beep(noteHz(n),0.12);
-        if(step%2===0)beep(noteHz(n-12),0.09);
-        bars.forEach((bar,i)=>{bar.style.height=(6+Math.abs(Math.sin((step+i)*0.8))*22)+"px";});
-        step++;
-      };
-      tick();timer=setInterval(tick,60000/t.bpm/2);
-    }
-    playBtn.addEventListener("click",()=>{
-      if(playing){clearInterval(timer);playing=false;playBtn.textContent="▶ 播放";statusEl.textContent="已暂停";bars.forEach(b=>b.style.height="4px");return;}
-      if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){statusEl.textContent="浏览器不支持音频";return;}}
-      if(ctx.state==="suspended")ctx.resume();
-      playing=true;playBtn.textContent="⏸ 暂停";statusEl.textContent="正在播放 · "+TRACKS[cur].name;
-      unlockAch("music");playSeq();
-    });
-  }
-  // ---------- 俄罗斯方块 ----------
-  function buildTetris(body){
-    body.innerHTML=`<div class="tetris-app">
-      <div class="tetris-hud"><span>得分 <b class="ts-score">0</b></span><span>消行 <b class="ts-lines">0</b></span><button class="btn btn-primary ts-start">开始</button></div>
-      <canvas class="ts-cv" width="240" height="440"></canvas>
-      <div class="snake-hint">← → 移动 · ↑ 旋转 · ↓ 加速 · 空格直接落下</div>
-    </div>`;
-    const cv=body.querySelector(".ts-cv"),ctx=cv.getContext("2d");
-    const W=10,H=22,S=20;
-    const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,1],[1,1,1]]];
-    const COLORS=["#00d8ff","#ffd93d","#c77dff","#ff6b6b","#57e389","#ff9f43","#4d96ff"];
-    let grid,cur,sx,sy,score,lines,timer=null,over=false;
-    const scoreEl=body.querySelector(".ts-score"),linesEl=body.querySelector(".ts-lines");
-    function blank(){return Array.from({length:H},()=>Array(W).fill(-1));}
-    function spawn(){const i=Math.floor(Math.random()*SHAPES.length);cur=SHAPES[i];curColor=Math.floor(Math.random()*COLORS.length);sx=Math.floor((W-cur[0].length)/2);sy=0;if(hit(sx,sy,cur)){over=true;stop();draw();}}
-    function hit(x,y,sh){for(let r=0;r<sh.length;r++)for(let c=0;c<sh[r].length;c++){if(!sh[r][c])continue;const gx=x+c,gy=y+r;if(gx<0||gx>=W||gy>=H||(gy>=0&&grid[gy][gx]!==-1))return true;}return false;}
-    let curColor=0;
-    function fixColor(){for(let r=0;r<cur.length;r++)for(let c=0;c<cur[r].length;c++){if(cur[r][c]&&sy+r>=0)grid[sy+r][sx+c]=curColor;}}
-    function clearLines(){let n=0;for(let y=H-1;y>=0;y--){if(grid[y].every(v=>v!==-1)){grid.splice(y,1);grid.unshift(Array(W).fill(-1));n++;y++;}}if(n){lines+=n;score+=n*n*100;linesEl.textContent=lines;scoreEl.textContent=score;unlockAch("game");}}
-    function drop(){if(!hit(sx,sy+1,cur)){sy++;}else{fixColor();clearLines();spawn();}draw();}
-    function draw(){
-      ctx.fillStyle="#0d1420";ctx.fillRect(0,0,cv.width,cv.height);
-      ctx.strokeStyle="rgba(255,255,255,.05)";for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,H*S);ctx.stroke();}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(W*S,y*S);ctx.stroke();}
-      for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x]!==-1){ctx.fillStyle=COLORS[grid[y][x]];ctx.fillRect(x*S+1,y*S+1,S-2,S-2);}
-      if(cur&&!over)for(let r=0;r<cur.length;r++)for(let c=0;c<cur[r].length;c++)if(cur[r][c]){ctx.fillStyle=COLORS[curColor];ctx.fillRect((sx+c)*S+1,(sy+r)*S+1,S-2,S-2);}
-      if(over){ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#fff";ctx.font="bold 22px sans-serif";ctx.textAlign="center";ctx.fillText("游戏结束",cv.width/2,cv.height/2);ctx.font="13px sans-serif";ctx.fillText("点「开始」再来一局",cv.width/2,cv.height/2+24);}
-    }
-    function reset(){grid=blank();score=0;lines=0;over=false;scoreEl.textContent="0";linesEl.textContent="0";curColor=Math.floor(Math.random()*COLORS.length);spawn();draw();}
-    function start(){if(timer)clearInterval(timer);reset();timer=setInterval(drop,420);}
-    function stop(){if(timer){clearInterval(timer);timer=null;}}
-    body.querySelector(".ts-start").addEventListener("click",start);
-    const handler=e=>{
-      if(!openWins.tetris||!openWins.tetris.classList.contains("focused"))return;
-      if(!timer||over)return;
-      const k=e.key;
-      if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(k))e.preventDefault();
-      if(k==="ArrowLeft"&&!hit(sx-1,sy,cur))sx--;
-      else if(k==="ArrowRight"&&!hit(sx+1,sy,cur))sx++;
-      else if(k==="ArrowDown")drop();
-      else if(k===" "){let d=0;while(!hit(sx,sy+1,cur)){sy++;d++;}drop();}
-      else if(k==="ArrowUp"){
-        const rot=cur[0].map((_,i)=>cur.map(row=>row[i]).reverse());
-        if(!hit(sx,sy,rot))cur=rot;
-      }
-      draw();
-    };
-    document.addEventListener("keydown",handler);
-    reset();
-  }
-  // ---------- 扫雷 ----------
-  function buildMines(body){
-    body.innerHTML=`<div class="mines-app">
-      <div class="mines-hud"><span>💣 <b class="mn-left">10</b></span><button class="btn btn-primary mn-restart">新一局</button></div>
-      <div class="mn-grid"></div>
-      <div class="snake-hint">左键翻开 · 右键插旗 · 9×9 / 10 雷</div>
-    </div>`;
-    const gridEl=body.querySelector(".mn-grid"),leftEl=body.querySelector(".mn-left");
-    const N=9,M=10;let cells,mines,opened,flags,dead,started;
-    function reset(){
-      cells=Array.from({length:N},()=>Array.from({length:N},()=>({mine:false,open:false,flag:false,n:0})));
-      mines=[];opened=0;flags=0;dead=false;started=false;leftEl.textContent=M;gridEl.innerHTML="";
-      for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-        const b=document.createElement("button");b.className="mn-cell";b.dataset.x=x;b.dataset.y=y;
-        b.addEventListener("click",()=>open(x,y));
-        b.addEventListener("contextmenu",e=>{e.preventDefault();flag(x,y);});
-        gridEl.appendChild(b);
-      }
-      render();
-    }
-    function place(sx,sy){while(mines.length<M){const x=Math.floor(Math.random()*N),y=Math.floor(Math.random()*N);if(Math.abs(x-sx)<=1&&Math.abs(y-sy)<=1)continue;const k=y*N+x;if(mines.includes(k))continue;mines.push(k);cells[y][x].mine=true;}for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(cells[y][x].mine)continue;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const ny=y+dy,nx=x+dx;if(ny>=0&&ny<N&&nx>=0&&nx<N&&cells[ny][nx].mine)n++;}cells[y][x].n=n;}}
-    function open(x,y){
-      if(dead)return;
-      if(!started){place(x,y);started=true;}
-      const c=cells[y][x];if(c.open||c.flag)return;
-      if(c.mine){c.open=true;dead=true;render();return;}
-      const stack=[[x,y]];
-      while(stack.length){const [cx,cy]=stack.pop();const cc=cells[cy][cx];if(cc.open||cc.flag||cc.mine)continue;cc.open=true;opened++;
-        if(cc.n===0)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy;if(nx>=0&&nx<N&&ny>=0&&ny<N&&!cells[ny][nx].open)stack.push([nx,ny]);}
-      }
-      if(opened===N*N-M){dead=true;unlockAch("game");toast("🎉 扫雷通关！","ok");}
-      render();
-    }
-    function flag(x,y){if(dead)return;const c=cells[y][x];if(c.open)return;c.flag=!c.flag;flags+=c.flag?1:-1;leftEl.textContent=M-flags;render();}
-    function render(){
-      gridEl.querySelectorAll(".mn-cell").forEach(b=>{
-        const x=+b.dataset.x,y=+b.dataset.y,c=cells[y][x];
-        b.className="mn-cell"+(c.open?" open":"")+(c.flag?" flag":"")+(c.open&&c.mine?" boom":"");
-        if(c.open){b.textContent=c.mine?"💣":(c.n||"");if(c.n)b.dataset.n=c.n;}
-        else b.textContent=c.flag?"🚩":"";
-      });
-      if(dead)mines.forEach(k=>{const x=k%N,y=Math.floor(k/N),b=gridEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);if(b&&!cells[y][x].flag)b.className="mn-cell open boom";b.textContent="💣";});
-    }
-    body.querySelector(".mn-restart").addEventListener("click",reset);
-    reset();
-  }
-  // ---------- 主题中心（可视化切换 guest 桌面主题）----------
-  function buildThemeCenter(body){
-    const THEMES=[
-      {id:"dark",name:"极夜紫",c1:"#2d1b4e",c2:"#7c3aed",ico:"🌙"},
-      {id:"light",name:"晨光白",c1:"#f5f5f5",c2:"#3584e4",ico:"☀️"},
-      {id:"ocean",name:"深海青",c1:"#0b3d5c",c2:"#06b6d4",ico:"🌊"},
-      {id:"sunset",name:"落日橙",c1:"#5c2b1b",c2:"#f97316",ico:"🌅"},
-    ];
-    body.innerHTML=`<div class="app-pad">
-      <h2>主题中心</h2><div class="subtitle">四套桌面主题 · 点一下立刻换 · 也可在 Linux 里按 Ctrl+Alt+M</div>
-      <div class="theme-grid">${THEMES.map(t=>`<button class="theme-card" data-theme="${t.id}">
-        <div class="theme-preview" style="background:linear-gradient(135deg,${t.c1},${t.c2})"><span>${t.ico}</span><div class="tp-bar"></div><div class="tp-dock"></div></div>
-        <div class="theme-name">${t.name}</div>
-      </button>`).join("")}</div>
-      <div class="callout"><b>提示</b><br>主题切换命令会发到底层 Linux 执行，桌面窗口边框、面板、图标都会一起变。首次切换约需 1–2 秒。</div>
-    </div>`;
-    body.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>{
-      const id=b.dataset.theme;
-      if(state!==STATE.ON){toast("请先开机","err");return;}
-      sendCmd("/usr/local/bin/nova-theme.sh "+id,false);
-      unlockAch("theme");toast("已切换主题 · "+b.querySelector(".theme-name").textContent,"ok");
-    }));
-  }
   function buildAbout(body){
     body.innerHTML=`<div class="app-pad">
       <h2>关于本机</h2><div class="subtitle">NovaOS · 网页 Linux 桌面</div>
       <div style="text-align:center;margin:10px 0 22px"><div style="font-size:56px">🐧</div></div>
-      <p style="text-align:center;color:var(--text-dim)">一台真正跑在浏览器里的 Linux 电脑。<br>底层是 TinyCore X11 真桌面,上面悬浮着浏览器、记事本、画板等一整套日常应用。</p>
+      <p style="text-align:center;color:var(--text-dim)">一台真正跑在浏览器里的 Linux 电脑。<br>底层是 TinyCore 16.2 X11 真桌面,所有应用都装在系统里面。</p>
       <div class="info-card"><span>系统</span><b>Buildroot Linux 6.8</b></div>
       <div class="info-card"><span>引擎</span><b>v86 (BSD-2)</b></div>
       <div class="info-card"><span>技术</span><b>x86 → WebAssembly JIT</b></div>
@@ -1088,7 +840,7 @@
 
   // ---------- 全屏 ----------
   function toggleFullscreen(){
-    unlockAch("full");
+    
     try{
       if(!document.fullscreenElement){
         (document.documentElement.requestFullscreen||document.body.requestFullscreen).call(document.documentElement||document.body);
@@ -1114,9 +866,9 @@
     el.powerMenu.querySelectorAll("[data-sys]").forEach(b=>b.addEventListener("click",()=>{
       el.powerMenu.hidden=true;
       const s=b.dataset.sys;
-      if(s==="about"||s==="help"||s==="arcade")openApp(s);
-      else if(s==="save"){openApp("save");setTimeout(saveCurrent,200);}
-      else if(s==="load"){openApp("save");setTimeout(loadSave,200);}
+      // 真桌面模式不弹任何网页窗口：存档/读档直接执行并用提示条反馈
+      if(s==="save")saveCurrent();
+      else if(s==="load")loadSave();
       else if(s==="restart")restart();
       else if(s==="shutdown")shutdown();
     }));
@@ -1222,7 +974,7 @@
     if(readyPromise)readyPromise.then(r=>{readyResult=r;});
     // 阶段1:内核日志滚动(把系统启动时间包在动画里;快速启动时只做短滚屏)
     el.stageKernel.hidden=false;
-    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+(BLOG_EDITION?" · FULL EDITION":"");
+    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12");
     for(let i=0;i<KERNEL_LINES.length;i++){
       const line=KERNEL_LINES[i];
       klog(line, line.includes("OK")||line.includes("obtained")?"ok":(line.includes("Linux version")?"warn":""));
@@ -1293,17 +1045,12 @@
     // file:// 直接打开时浏览器会拦截系统镜像下载 → 虚拟机起不来,提前给出指引而不是黑屏
     if(location.protocol==="file:"){showFileHelp();return;}
     // 主机应用层:真 X11 模式下悬浮在 Linux 桌面上方;快速模式下就是整个桌面外壳
-    buildDock();buildActivities();wirePowerMenu();
-    const pmArcade=$("pm-arcade");if(pmArcade&&BLOG_EDITION)pmArcade.hidden=false;
-    // 博客完整版：桌面右下角常驻 🎮 按钮，一眼就能找到游戏厅（Toy 版自动隐藏）
-    if(BLOG_EDITION){
-      document.body.classList.add("blog-full");
-      if(el.novaArcade)el.novaArcade.addEventListener("click",e=>{e.stopPropagation();openApp("arcade");});
-    }
+    if(!REAL_DESKTOP){buildDock();buildActivities();}
+    wirePowerMenu();
     if(REAL_DESKTOP){
       document.body.classList.add("real-desktop");
       el.realScreen.hidden=false;
-      el.desktop.hidden=false;   // 透明点击穿透层,承载顶栏/Dock/悬浮窗口
+      el.desktop.hidden=false;   // 仅承载播放器控件(存档/重启/全屏),网页外壳全部隐藏
     }else{
       buildDesktopIcons();
       el.desktop.hidden=false;
