@@ -27,6 +27,7 @@
     btnPowerMenu: $("btn-power-menu"),
     novaTools: $("nova-tools"),
     novaFs: $("nova-fullscreen"),
+    novaArcade: $("nova-arcade"),
     tbClock: $("tb-clock"),
     tbDate: $("tb-date"),
     tbNet: $("tb-net"),
@@ -53,28 +54,6 @@
   const STORE = "states";
   const SAVE_KEY = "last";      // 手动存档
   const FAST_KEY = "fastboot17";  // 自动快照(快速启动用)；UI/镜像升级后作废旧快照
-  const NOVA_VERSION = "16.2-blog-r4";
-
-  // ---------- 开机屏下载进度条 ----------
-  // 真桌面模式下终端模板里的 loading-overlay 不在 DOM,分片下载进度只能靠开机屏这条显示
-  function setBootDl(pct,text){
-    const box=$("boot-dl"),fill=$("boot-dl-fill"),label=$("boot-dl-text");
-    if(!box||!fill||!label)return;
-    box.hidden=false;
-    if(pct!=null){fill.style.width=pct+"%";box.setAttribute("aria-valuenow",String(Math.round(pct)));}
-    if(text)label.textContent=text;
-  }
-  function hideBootDl(){const box=$("boot-dl");if(box)box.hidden=true;}
-
-  // 全局忙碌遮罩:真桌面模式下 loading-overlay 不在 DOM,存档操作靠它给反馈
-  function showBusy(title,detail){
-    const b=$("global-busy");if(!b)return;
-    const t=$("global-busy-title"),d=$("global-busy-detail");
-    if(title&&t)t.textContent=title;
-    if(detail&&d)d.textContent=detail;
-    b.hidden=false;
-  }
-  function hideBusy(){const b=$("global-busy");if(b)b.hidden=true;}
 
   function fmtSize(b){ if(b<1024)return b+" B"; if(b<1048576)return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function toast(msg,kind){ clearTimeout(toastTimer); el.toast.textContent=msg; el.toast.className="toast"+(kind?" "+kind:""); el.toast.hidden=false; toastTimer=setTimeout(()=>el.toast.hidden=true,3200); }
@@ -149,26 +128,27 @@
   async function deleteSave(key){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(key||SAVE_KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
 
   // ---------- ISO 分片拼接 ----------
-  // GitHub Pages 单文件上限 100MB。180MB 的镜像切成 3 片，浏览器端 fetch 回来
-  // 拼成一个 ArrayBuffer，用 blob URL 交给 v86 —— 不影响 v86 的任何加载逻辑。
+  // GitHub Pages 单文件上限 100MB。180MB 镜像切成 23 个 8MB 分片，浏览器端
+  // fetch 回来拼成 Blob，用 blob URL 交给 v86 —— 不影响 v86 的任何加载逻辑。
+  // 坑：清单里存的是纯文件名，fetch 相对的是「页面」而不是「清单所在目录」，
+  //     必须补上 images/ 前缀，否则 404。
   async function assembleISO(){
     if(!BLOG_EDITION)return null;
     if(isoBufferReady)return isoBufferReady;
+    let hasManifest=false;
     try{
       const mr=await fetch("images/TinyCore16-nova.iso.parts.json",{cache:"no-store"});
       if(!mr.ok)return null;   // 本地 zip 用完整 ISO，没有清单是正常的
+      hasManifest=true;
       const m=await mr.json();
       if(!m||!m.parts||!m.parts.length)return null;
       const total=Number(m.size)||m.parts.reduce((s,p)=>s+(p.size||0),0);
       klog("[boot] assembling system image from "+m.parts.length+" parts ...","ok");
-      setBootDl(0,"正在下载系统镜像 … 0%");
       const blobParts=[];
       let loaded=0;
       for(const p of m.parts){
-        // 清单里是裸文件名(如 TinyCore16-nova.iso.p001),fetch 相对的是页面目录而非清单目录,
-        // 所以这里补上 images/ 前缀;已经是完整路径或绝对地址的保持原样。
-        const raw=typeof p==="string"?p:(p.url||p.name||"");
-        const url=/^(https?:|blob:|data:|\/)/.test(raw)?raw:(raw.indexOf("images/")===0?raw:"images/"+raw);
+        let url=typeof p==="string"?p:(p.url||p.name||"");
+        if(!/^(https?:)?\//.test(url)&&url.indexOf("/")<0)url="images/"+url;
         const r=await fetch(url,{cache:"force-cache"});
         if(!r.ok)throw new Error("part "+url+" HTTP "+r.status);
         const b=await r.arrayBuffer();
@@ -176,18 +156,18 @@
         blobParts.push(b);
         const pct=Math.round(loaded/(total||1)*100);
         klog("[boot] assembled "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");
-        setBootDl(pct,"正在下载系统镜像 … "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");
       }
       const joined=new Blob(blobParts,{type:"application/octet-stream"});
-      if(joined.size!==total)klog("[boot] warn: assembled size "+joined.size+" != "+total,"warn");
+      // 尺寸对不上 = 分片缺失或远端还留着旧版分片，绝不能把残缺镜像交给 v86：
+      // 那样系统能启动到 X11，但壁纸之外的面板/图标/字体包会丢，只剩一张空壁纸。
+      if(joined.size!==total)throw new Error("image size mismatch "+joined.size+" != "+total+" (stale parts?)");
       isoBufferReady=URL.createObjectURL(joined);
       klog("[boot] system image ready ("+fmtSize(joined.size)+")","ok");
-      setBootDl(100,"系统镜像就绪 · "+fmtSize(joined.size));
-      setTimeout(hideBootDl,800);
       return isoBufferReady;
     }catch(e){
-      klog("[boot] part assembly failed: "+(e.message||e)+" — fallback to single ISO","err");
-      hideBootDl();
+      klog("[boot] part assembly FAILED: "+(e.message||e),"err");
+      // 在线版没有单文件 ISO 可回退，直接报错，别让页面黑屏干等
+      if(hasManifest)throw e;
       return null;
     }
   }
@@ -363,21 +343,17 @@
   function restart(){const wasOn=state===STATE.ON;shutdown();if(wasOn)setTimeout(()=>powerOn(false),300);}
   async function saveCurrent(){
     if(!emulator||saving)return;saving=true;setStatus(STATE.SAVING);
-    showLoading("正在保存存档…","打包整机状态",30);showBusy("正在保存存档…","打包整机状态");
+    showLoading("正在保存存档…","打包整机状态",30);
     try{
       const buf=await emulator.save_state();
-      if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();hideBusy();setStatus(STATE.ON);saving=false;return;}
-      showLoading("正在保存存档…","写入本机缓存",80);showBusy("正在保存存档…","写入本机缓存");
-      await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();hideBusy();setStatus(STATE.ON);
+      if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();setStatus(STATE.ON);saving=false;return;}
+      showLoading("正在保存存档…","写入本机缓存",80);
+      await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();setStatus(STATE.ON);
       toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");unlockAch("save");
-    }catch(e){console.error(e);hideLoading();hideBusy();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
+    }catch(e){console.error(e);hideLoading();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
     finally{saving=false;}
   }
-  async function loadSave(){
-    const meta=await getSaveMeta();if(!meta||!meta.size){toast("没有存档","err");return;}
-    showBusy("正在读取存档…","从本机缓存恢复");
-    try{await powerOn(true);}finally{hideBusy();}
-  }
+  async function loadSave(){const meta=await getSaveMeta();if(!meta||!meta.size){toast("没有存档","err");return;}await powerOn(true);}
   async function removeSave(){await deleteSave();await refreshSaveUI();await updateSavePanel();toast("存档已删除");}
   async function refreshSaveUI(){await getSaveMeta();}
 
@@ -430,7 +406,7 @@
   // 真 X11 模式:Dock 放主机应用(Linux 桌面在底层,应用悬浮在上面)
   // 快速模式:保留原来的 Buildroot 终端套件
   const DOCK_APPS = REAL_DESKTOP
-    ? ["web","notes","calc","paint","snake","save","help","about"]
+    ? ["web","notes","calc","paint","snake","save","help","about"].concat(BLOG_EDITION?["arcade"]:[])
     : ["terminal","files","browser","help","monitor","save","about"];
   const DESKTOP_APPS = REAL_DESKTOP ? [] : ["help","browser","files","save"];
 
@@ -703,7 +679,7 @@
         <li>底层是 <b>TinyCore 真Linux X11 桌面</b>,点任务栏图标就能在真 Linux 里敲命令</li>
       </ol>
       <h3>🎮 完整版专属：游戏厅</h3>
-      <p>点右下角 <b>⋯</b> → <b>游戏厅</b>，里面有<b>芯片音乐</b>(代码现场合成的 8-bit 旋律)、<b>俄罗斯方块</b>、<b>扫雷</b>、<b>主题中心</b>(一键换四套桌面主题)和<b>成就系统</b>。这些是博客完整版才有 —— B 站 Toy 版受体积限制没有。</p>
+      <p>点桌面右下角的 <b>🎮</b> 按钮（或 <b>⋯ → 游戏厅</b>），里面有<b>芯片音乐</b>(代码现场合成的 8-bit 旋律)、<b>俄罗斯方块</b>、<b>扫雷</b>、<b>主题中心</b>(一键换四套桌面主题)和<b>成就系统</b>。这些是博客完整版才有 —— B 站 Toy 版受体积限制没有。</p>
       <h3>联网是怎么回事</h3>
       <p>浏览器给虚拟机插了一张虚拟网卡并自动拿到 IP。你敲的 <code>wget</code> 请求由浏览器代发。受安全规则限制,只能访问开放跨域的公开接口 —— 侧栏 <b>联网应用</b> 里的都是实测能用的。</p>
       <h3>存档</h3>
@@ -994,7 +970,6 @@
       <div class="info-card"><span>引擎</span><b>v86 (BSD-2)</b></div>
       <div class="info-card"><span>技术</span><b>x86 → WebAssembly JIT</b></div>
       <div class="info-card"><span>网络</span><b>virtio + fetch 后端</b></div>
-      <div class="info-card"><span>版本</span><b>${NOVA_VERSION}</b></div>
       <div class="callout" style="margin-top:20px"><b>感谢</b><br>基于 copy/v86 开源项目构建。此快速模式使用网页外壳;默认模式则是真 X11 桌面。</div>
     </div>`;
   }
@@ -1244,7 +1219,7 @@
     if(readyPromise)readyPromise.then(r=>{readyResult=r;});
     // 阶段1:内核日志滚动(把系统启动时间包在动画里;快速启动时只做短滚屏)
     el.stageKernel.hidden=false;
-    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+(BLOG_EDITION?" · FULL EDITION":"")+" · "+NOVA_VERSION;
+    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+(BLOG_EDITION?" · FULL EDITION":"");
     for(let i=0;i<KERNEL_LINES.length;i++){
       const line=KERNEL_LINES[i];
       klog(line, line.includes("OK")||line.includes("obtained")?"ok":(line.includes("Linux version")?"warn":""));
@@ -1298,15 +1273,14 @@
     if(!stage)return;
     el.stageKernel.hidden=true;el.stageLogo.hidden=true;
     stage.hidden=false;
-    hideBootDl();
-    el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开 · "+NOVA_VERSION;
+    el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开";
     stage.innerHTML=`<div style="max-width:640px;text-align:left;font-family:inherit">
       <div style="font-size:34px;margin-bottom:14px">🔒</div>
       <div style="font-size:18px;color:#33ff66;margin-bottom:10px">当前是 file:// 直接打开,浏览器安全规则不允许网页虚拟机加载 BIOS / 系统镜像,所以黑屏了。</div>
       <div style="font-size:14px;color:#9fdc9f;line-height:1.9">
         <b style="color:#33ff66">解决方法(二选一):</b><br>
         <b>① 本地预览:</b>在 web-linux 文件夹里运行 <span style="color:#ffe066">python -m http.server 8000</span>,然后浏览器访问 <span style="color:#ffe066">http://localhost:8000</span><br>
-        <b>② 在线直接玩:</b>打开 <a href="https://hwstudios6666.github.io/hugzhangsblog/play/web-linux/" style="color:#ffe066">hwstudios6666.github.io/hugzhangsblog/play/web-linux/</a>
+        <b>② 部署后访问:</b>把 web-linux 整个文件夹发布到 Netlify Drop / B 站 Toy,用分配的 http 域名打开即可
       </div>
     </div>`;
   }
@@ -1318,6 +1292,11 @@
     // 主机应用层:真 X11 模式下悬浮在 Linux 桌面上方;快速模式下就是整个桌面外壳
     buildDock();buildActivities();wirePowerMenu();
     const pmArcade=$("pm-arcade");if(pmArcade&&BLOG_EDITION)pmArcade.hidden=false;
+    // 博客完整版：桌面右下角常驻 🎮 按钮，一眼就能找到游戏厅（Toy 版自动隐藏）
+    if(BLOG_EDITION){
+      document.body.classList.add("blog-full");
+      if(el.novaArcade)el.novaArcade.addEventListener("click",e=>{e.stopPropagation();openApp("arcade");});
+    }
     if(REAL_DESKTOP){
       document.body.classList.add("real-desktop");
       el.realScreen.hidden=false;
