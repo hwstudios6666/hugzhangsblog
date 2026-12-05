@@ -26,27 +26,21 @@
     btnActivities: $("btn-activities"),
     btnPowerMenu: $("btn-power-menu"),
     novaTools: $("nova-tools"),
+    novaFs: $("nova-fullscreen"),
     tbClock: $("tb-clock"),
     tbDate: $("tb-date"),
     tbNet: $("tb-net"),
     toast: $("toast"),
-    bootDl: $("boot-dl"),
-    bootDlFill: $("boot-dl-fill"),
-    bootDlText: $("boot-dl-text"),
-    globalBusy: $("global-busy"),
-    globalBusyTitle: $("global-busy-title"),
-    globalBusyDetail: $("global-busy-detail"),
   };
-
-  // ---------- 版本标识(与 index.html 的 meta novaos-version 保持一致) ----------
-  const NOVA_VERSION = "16.2-blog-r2";
-  const NOVA_BUILD = "2026-12-05";
 
   // ---------- 状态 ----------
   const REAL_DESKTOP = new URLSearchParams(location.search).get("mode") !== "fast";
   const STATE = { OFF: "off", STARTING: "starting", ON: "on", SAVING: "saving" };
+  // 博客版才有分片清单（Toy 版只有单个 .data）；广告/引流由版本标记控制
+  const BLOG_EDITION = true; // __BLOG_EDITION__  pack.py 会在 Toy 版替换成 false
   let state = STATE.OFF;
   let emulator = null;
+  let isoBufferReady = null;   // 分片拼接后的 ArrayBuffer 缓存
   let saving = false;
   let netReady = false;
   let toastTimer = null;
@@ -58,7 +52,29 @@
   const DB_NAME = "web-linux-saves";
   const STORE = "states";
   const SAVE_KEY = "last";      // 手动存档
-  const FAST_KEY = "fastboot16";  // 自动快照(快速启动用)
+  const FAST_KEY = "fastboot17";  // 自动快照(快速启动用)；UI/镜像升级后作废旧快照
+  const NOVA_VERSION = "16.2-blog-r4";
+
+  // ---------- 开机屏下载进度条 ----------
+  // 真桌面模式下终端模板里的 loading-overlay 不在 DOM,分片下载进度只能靠开机屏这条显示
+  function setBootDl(pct,text){
+    const box=$("boot-dl"),fill=$("boot-dl-fill"),label=$("boot-dl-text");
+    if(!box||!fill||!label)return;
+    box.hidden=false;
+    if(pct!=null){fill.style.width=pct+"%";box.setAttribute("aria-valuenow",String(Math.round(pct)));}
+    if(text)label.textContent=text;
+  }
+  function hideBootDl(){const box=$("boot-dl");if(box)box.hidden=true;}
+
+  // 全局忙碌遮罩:真桌面模式下 loading-overlay 不在 DOM,存档操作靠它给反馈
+  function showBusy(title,detail){
+    const b=$("global-busy");if(!b)return;
+    const t=$("global-busy-title"),d=$("global-busy-detail");
+    if(title&&t)t.textContent=title;
+    if(detail&&d)d.textContent=detail;
+    b.hidden=false;
+  }
+  function hideBusy(){const b=$("global-busy");if(b)b.hidden=true;}
 
   function fmtSize(b){ if(b<1024)return b+" B"; if(b<1048576)return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function toast(msg,kind){ clearTimeout(toastTimer); el.toast.textContent=msg; el.toast.className="toast"+(kind?" "+kind:""); el.toast.hidden=false; toastTimer=setTimeout(()=>el.toast.hidden=true,3200); }
@@ -73,26 +89,6 @@
     while(el.kernelLog.children.length>24)el.kernelLog.removeChild(el.kernelLog.firstChild);
   }
   const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
-
-  // ---------- 镜像下载进度条(开机屏内,真桌面模式始终可用) ----------
-  function showBootDl(){ if(el.bootDl)el.bootDl.hidden=false; }
-  function setBootDl(loaded,total){
-    if(!el.bootDl||!el.bootDlFill)return;
-    const pct=total>0?Math.min(100,Math.round(loaded/total*100)):0;
-    el.bootDlFill.style.width=pct+"%";
-    el.bootDl.setAttribute("aria-valuenow",String(pct));
-    if(el.bootDlText)el.bootDlText.textContent="正在下载系统镜像 … "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")";
-  }
-  function hideBootDl(){ if(el.bootDl)el.bootDl.hidden=true; }
-
-  // ---------- 全局存档提示层 ----------
-  function showBusy(title,detail){
-    if(!el.globalBusy)return;
-    if(title&&el.globalBusyTitle)el.globalBusyTitle.textContent=title;
-    if(detail&&el.globalBusyDetail)el.globalBusyDetail.textContent=detail;
-    el.globalBusy.hidden=false;
-  }
-  function hideBusy(){ if(el.globalBusy)el.globalBusy.hidden=true; }
   // ASCII 艺术 NOVAOS(文字拼成)
   const NOVA_ASCII=[
     "  ███╗   ██╗ ██████╗ ██╗   ██╗  █████╗  ██████╗ ███████╗",
@@ -125,8 +121,25 @@
     textDiv.style.transformOrigin=canvas.style.transformOrigin="center center";
     textDiv.style.transform=s;canvas.style.transform=s;
   }
-  window.addEventListener("resize",fitScreen);
-  setInterval(()=>{ if(state===STATE.ON)fitScreen(); },1200);
+  // 真 X11 画布必须按“像素比例”缩放，而不是 object-fit 拉伸元素。
+  // 否则 4:3 画面塞进 16:9 浏览器时，v86 收到的鼠标坐标会与画面错位，
+  // 表现就是标题栏上的最小化/最大化/关闭按钮看得见、点不中。
+  function fitRealScreen(){
+    const host=el.realScreen;
+    if(!host||host.hidden)return;
+    const c=host.querySelector("canvas");
+    if(!c||!c.width||!c.height)return;
+    const scale=Math.min(host.clientWidth/c.width,host.clientHeight/c.height);
+    const w=Math.max(1,Math.floor(c.width*scale));
+    const h=Math.max(1,Math.floor(c.height*scale));
+    c.style.width=w+"px";
+    c.style.height=h+"px";
+    c.style.left="50%";
+    c.style.top="50%";
+    c.style.transform="translate(-50%,-50%)";
+  }
+  window.addEventListener("resize",fitRealScreen);
+  setInterval(()=>{ if(state===STATE.ON){fitScreen();fitRealScreen();} },1000);
 
   // ---------- IndexedDB 存档 ----------
   function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -135,8 +148,58 @@
   async function readSave(key){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction(STORE,"readonly").objectStore(STORE).get(key||SAVE_KEY);q.onsuccess=()=>res(q.result?q.result.data:null);q.onerror=()=>rej(q.error);});}
   async function deleteSave(key){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(key||SAVE_KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
 
+  // ---------- ISO 分片拼接 ----------
+  // GitHub Pages 单文件上限 100MB。180MB 的镜像切成 3 片，浏览器端 fetch 回来
+  // 拼成一个 ArrayBuffer，用 blob URL 交给 v86 —— 不影响 v86 的任何加载逻辑。
+  async function assembleISO(){
+    if(!BLOG_EDITION)return null;
+    if(isoBufferReady)return isoBufferReady;
+    try{
+      const mr=await fetch("images/TinyCore16-nova.iso.parts.json",{cache:"no-store"});
+      if(!mr.ok)return null;   // 本地 zip 用完整 ISO，没有清单是正常的
+      const m=await mr.json();
+      if(!m||!m.parts||!m.parts.length)return null;
+      const total=Number(m.size)||m.parts.reduce((s,p)=>s+(p.size||0),0);
+      klog("[boot] assembling system image from "+m.parts.length+" parts ...","ok");
+      setBootDl(0,"正在下载系统镜像 … 0%");
+      const blobParts=[];
+      let loaded=0;
+      for(const p of m.parts){
+        // 清单里是裸文件名(如 TinyCore16-nova.iso.p001),fetch 相对的是页面目录而非清单目录,
+        // 所以这里补上 images/ 前缀;已经是完整路径或绝对地址的保持原样。
+        const raw=typeof p==="string"?p:(p.url||p.name||"");
+        const url=/^(https?:|blob:|data:|\/)/.test(raw)?raw:(raw.indexOf("images/")===0?raw:"images/"+raw);
+        const r=await fetch(url,{cache:"force-cache"});
+        if(!r.ok)throw new Error("part "+url+" HTTP "+r.status);
+        const b=await r.arrayBuffer();
+        loaded+=b.byteLength;
+        blobParts.push(b);
+        const pct=Math.round(loaded/(total||1)*100);
+        klog("[boot] assembled "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");
+        setBootDl(pct,"正在下载系统镜像 … "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");
+      }
+      const joined=new Blob(blobParts,{type:"application/octet-stream"});
+      if(joined.size!==total)klog("[boot] warn: assembled size "+joined.size+" != "+total,"warn");
+      isoBufferReady=URL.createObjectURL(joined);
+      klog("[boot] system image ready ("+fmtSize(joined.size)+")","ok");
+      setBootDl(100,"系统镜像就绪 · "+fmtSize(joined.size));
+      setTimeout(hideBootDl,800);
+      return isoBufferReady;
+    }catch(e){
+      klog("[boot] part assembly failed: "+(e.message||e)+" — fallback to single ISO","err");
+      hideBootDl();
+      return null;
+    }
+  }
+
   // ---------- 模拟器 ----------
-  function buildEmulator(initialStateBuffer){
+  async function buildEmulator(initialStateBuffer){
+    // 从快照恢复时磁盘状态已在快照里，无需再下载 180MB 镜像 → 秒开
+    let isoURL="images/TinyCore16-nova.iso";
+    if(REAL_DESKTOP&&!initialStateBuffer){
+      const assembled=await assembleISO();
+      if(assembled)isoURL=assembled;
+    }
     const opts={
       wasm_path:"js/v86.wasm",
       vga_memory_size:8*1024*1024,
@@ -147,9 +210,9 @@
     };
     if(REAL_DESKTOP){
       // 默认:真正跑在 v86 里的 TinyCore X11 桌面,NE2000 网卡走浏览器 fetch 后端
-      opts.memory_size=256*1024*1024;
+      opts.memory_size=512*1024*1024;
       opts.screen_container=el.realScreen;
-      opts.cdrom={url:"images/TinyCore16-nova.iso",async:false};
+      opts.cdrom={url:isoURL,async:false};
       opts.net_device={type:"ne2k",relay_url:"wisps://wisp.mercurywork.shop/"};
     }else{
       // 快速模式:Buildroot 终端 + 网页外壳
@@ -167,12 +230,10 @@
     let xTimeout=null;
     emu.add_listener("download-progress",p=>{
       const pct=Math.round(((p.loaded||0)/(p.total||1))*100);
-      setBootDl(p.loaded||0,p.total||0);
       if(pct!==lastBootPct){lastBootPct=pct;klog("[boot] loading system image ... "+pct+"% ("+fmtSize(p.loaded||0)+" / "+fmtSize(p.total||1)+")");}
     });
     emu.add_listener("download-error",e=>{
       const name=(e&&e.file)||"system image";
-      hideBootDl();
       klog("[boot] FAILED to load "+name+" — 请确认通过 http:// 打开,而不是 file://","err");
       showFileHelp();
     });
@@ -180,7 +241,6 @@
     function onStarted(){
       if(started)return;started=true;
       hideLoading();
-      hideBootDl();
       const led=$("led-power");if(led)led.classList.add("on");
       if(!REAL_DESKTOP){
         setStatus(STATE.ON);
@@ -217,7 +277,9 @@
         if(c&&c.width>=640&&c.height>=480){
           clearInterval(xiv);clearTimeout(xTimeout);
           setStatus(STATE.ON);setNet(true);blinkHdd();
+          unlockAch("boot");unlockAch("net");
           klog("[boot] X11 framebuffer ready · "+c.width+"x"+c.height,"ok");
+          fitRealScreen();
           el.realScreen.tabIndex=0;
           setTimeout(()=>el.realScreen.focus(),200);
           toast("点击屏幕可锁定鼠标(按 Esc 释放)","ok");
@@ -225,9 +287,22 @@
           if(!initialStateBuffer)setTimeout(autoSnapshot,9000);
         }
       },500);
+      // 保底：guest 若停在命令行，自动敲 startx 进桌面（多重保险，桌面起来后自动停）
+      let kickCount=0;
+      const kicker=setInterval(()=>{
+        const c=el.realScreen.querySelector("canvas");
+        if(c&&c.width>=640&&c.height>=480){clearInterval(kicker);return;}
+        if(kickCount<3){kickCount++;return;}   // 前 3 次(约 75s)只等扩展加载
+        if(kickCount>=12){clearInterval(kicker);return;}   // 最多敲 9 次
+        kickCount++;
+        try{
+          emulator.keyboard_send_text("/opt/nova/launch.sh");
+          setTimeout(()=>{try{emulator.keyboard_send_scancodes([28,156]);}catch(e){}},700);
+        }catch(e){}
+      },25000);
+      setTimeout(()=>clearInterval(kicker),420000);
       xTimeout=setTimeout(()=>{
         clearInterval(xiv);
-        hideBootDl();
         setStatus(STATE.ON);setNet(true);
         klog("[boot] display timeout, entering desktop anyway");
       },420000);
@@ -263,6 +338,7 @@
     sendRaw(cmd); setTimeout(enter,120);
     const sc=$("screen-container");if(sc)sc.focus();
     if(notify!==false)toast("已输入: "+cmd);
+    unlockAch("terminal");
   }
 
   async function powerOn(useSave,key){
@@ -273,7 +349,7 @@
     if(saveBuf&&key===FAST_KEY)klog("[boot] restoring quick-boot snapshot from local cache ...","ok");
     if(emulator){try{emulator.stop();}catch(e){}emulator=null;el.realScreen.innerHTML="";}
     setNet(false);
-    try{ emulator=buildEmulator(saveBuf); }
+    try{ emulator=await buildEmulator(saveBuf); }
     catch(e){console.error(e);setStatus(STATE.OFF);hideLoading();toast("启动失败: "+(e.message||"未知错误"),"err"); }
   }
   function shutdown(){
@@ -287,19 +363,21 @@
   function restart(){const wasOn=state===STATE.ON;shutdown();if(wasOn)setTimeout(()=>powerOn(false),300);}
   async function saveCurrent(){
     if(!emulator||saving)return;saving=true;setStatus(STATE.SAVING);
-    showLoading("正在保存存档…","打包整机状态",30);
-    showBusy("正在保存存档…","打包整机状态");
+    showLoading("正在保存存档…","打包整机状态",30);showBusy("正在保存存档…","打包整机状态");
     try{
       const buf=await emulator.save_state();
       if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();hideBusy();setStatus(STATE.ON);saving=false;return;}
-      showLoading("正在保存存档…","写入本机缓存",80);
-      showBusy("正在保存存档…","写入本机缓存");
+      showLoading("正在保存存档…","写入本机缓存",80);showBusy("正在保存存档…","写入本机缓存");
       await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();hideBusy();setStatus(STATE.ON);
-      toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");
+      toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");unlockAch("save");
     }catch(e){console.error(e);hideLoading();hideBusy();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
     finally{saving=false;}
   }
-  async function loadSave(){const meta=await getSaveMeta();if(!meta||!meta.size){toast("没有存档","err");return;}await powerOn(true);}
+  async function loadSave(){
+    const meta=await getSaveMeta();if(!meta||!meta.size){toast("没有存档","err");return;}
+    showBusy("正在读取存档…","从本机缓存恢复");
+    try{await powerOn(true);}finally{hideBusy();}
+  }
   async function removeSave(){await deleteSave();await refreshSaveUI();await updateSavePanel();toast("存档已删除");}
   async function refreshSaveUI(){await getSaveMeta();}
 
@@ -317,6 +395,7 @@
     if(key==="nethelp"){openApp("help");return;}
     if(state!==STATE.ON){toast("请先开机","err");return;}
     if(!netReady){toast("网络还在连接中,稍等两秒","err");return;}
+    unlockAch("net");
     const a=NET_APPS[key];if(!a)return;
     openApp("terminal");
     setTimeout(()=>sendCmd("clear; echo '>> "+a.label+" (来自互联网)'; echo; "+a.cmd+"; echo",false),250);
@@ -337,6 +416,17 @@
     save:{name:"存档管理",icon:"💾",win:480,hei:360,x:260,y:140,build:buildSave},
     about:{name:"关于本机",icon:"ⓘ",win:480,hei:400,x:280,y:100,build:buildAbout},
   };
+  // ---------- 博客完整版专属：游戏厅 / 音乐 / 小游戏 / 主题中心 / 成就 ----------
+  // __BLOCK_ARCADE_START__
+  if(BLOG_EDITION){
+    APPS.arcade={name:"游戏厅",icon:"🎮",win:560,hei:520,x:200,y:70,build:buildArcade};
+    APPS.music={name:"芯片音乐",icon:"🎵",win:520,hei:460,x:220,y:90,build:buildMusic};
+    APPS.tetris={name:"俄罗斯方块",icon:"🧱",win:400,hei:560,x:250,y:50,build:buildTetris};
+    APPS.mines={name:"扫雷",icon:"💣",win:420,hei:470,x:250,y:80,build:buildMines};
+    APPS.theme={name:"主题中心",icon:"🎨",win:560,hei:500,x:210,y:80,build:buildThemeCenter};
+    APPS.achieve={name:"成就",icon:"🏆",win:540,hei:500,x:230,y:70,build:buildAchievements};
+  }
+  // __BLOCK_ARCADE_END__
   // 真 X11 模式:Dock 放主机应用(Linux 桌面在底层,应用悬浮在上面)
   // 快速模式:保留原来的 Buildroot 终端套件
   const DOCK_APPS = REAL_DESKTOP
@@ -394,7 +484,7 @@
       }
       home.style.display="none";frame.style.display="block";
       try{frame.src=u;}catch(e){}
-      url.value=u;
+      url.value=u;unlockAch("browser");
     }
     body.querySelector(".web-go").addEventListener("click",()=>go(url.value));
     url.addEventListener("keydown",e=>{if(e.key==="Enter")go(url.value);});
@@ -534,6 +624,7 @@
       const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
       if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){
         dead=true;draw();
+        if(score>=5)unlockAch("snake");
         if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem("novaos-snake-best",String(best));}catch(e){}}
         return;
       }
@@ -611,6 +702,8 @@
         <li><b>🧮 计算器 / 🎨 画板 / 🐍 贪吃蛇</b> —— 闲着没事玩</li>
         <li>底层是 <b>TinyCore 真Linux X11 桌面</b>,点任务栏图标就能在真 Linux 里敲命令</li>
       </ol>
+      <h3>🎮 完整版专属：游戏厅</h3>
+      <p>点右下角 <b>⋯</b> → <b>游戏厅</b>，里面有<b>芯片音乐</b>(代码现场合成的 8-bit 旋律)、<b>俄罗斯方块</b>、<b>扫雷</b>、<b>主题中心</b>(一键换四套桌面主题)和<b>成就系统</b>。这些是博客完整版才有 —— B 站 Toy 版受体积限制没有。</p>
       <h3>联网是怎么回事</h3>
       <p>浏览器给虚拟机插了一张虚拟网卡并自动拿到 IP。你敲的 <code>wget</code> 请求由浏览器代发。受安全规则限制,只能访问开放跨域的公开接口 —— 侧栏 <b>联网应用</b> 里的都是实测能用的。</p>
       <h3>存档</h3>
@@ -660,6 +753,238 @@
     const l=document.getElementById("save-state-label"),s=document.getElementById("save-size-label"),q=document.getElementById("quota-fill");
     if(l){if(meta&&meta.size>0){l.textContent=meta.time?new Date(meta.time).toLocaleString("zh-CN",{hour12:false}):"有存档";s.textContent=fmtSize(meta.size);q.style.width=Math.min(100,(meta.size/SAVE_LIMIT)*100)+"%";}else{l.textContent="无";s.textContent="—";q.style.width="0%";}}
   }
+  // ---------- 成就系统 ----------
+  const ACHIEVEMENTS=[
+    {id:"boot",ico:"🚀",name:"开机大吉",desc:"第一次启动 NovaOS"},
+    {id:"net",ico:"🌐",name:"连上世界",desc:"虚拟机成功联网"},
+    {id:"terminal",ico:"⌨️",name:"命令行新手",desc:"打开终端敲一条命令"},
+    {id:"browser",ico:"🧭",name:"网上冲浪",desc:"用浏览器打开一个网页"},
+    {id:"game",ico:"🎮",name:"摸鱼大师",desc:"玩一次游戏厅里的小游戏"},
+    {id:"music",ico:"🎵",name:"节奏感",desc:"播放芯片音乐"},
+    {id:"theme",ico:"🎨",name:"装修工",desc:"换一次主题"},
+    {id:"snake",ico:"🐍",name:"贪吃蛇高手",desc:"贪吃蛇得分 ≥ 5"},
+    {id:"save",ico:"💾",name:"时光旅客",desc:"保存一次存档"},
+    {id:"full",ico:"⛶",name:"沉浸体验",desc:"开启全屏模式"},
+  ];
+  const ACH_KEY="novaos-achievements";
+  function getAch(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||"{}");}catch(e){return{};}}
+  function unlockAch(id){
+    if(!BLOG_EDITION)return;
+    const a=getAch();if(a[id])return;
+    const def=ACHIEVEMENTS.find(x=>x.id===id);if(!def)return;
+    a[id]=Date.now();try{localStorage.setItem(ACH_KEY,JSON.stringify(a));}catch(e){}
+    toast("🏆 成就解锁 · "+def.name,"ok");
+  }
+  function buildAchievements(body){
+    const a=getAch();const got=ACHIEVEMENTS.filter(x=>a[x.id]).length;
+    body.innerHTML=`<div class="app-pad">
+      <h2>成就 <span style="font-size:13px;color:var(--text-dim)">${got} / ${ACHIEVEMENTS.length}</span></h2>
+      <div class="subtitle">慢慢玩，都会解锁的</div>
+      <div class="ach-progress"><div style="width:${Math.round(got/ACHIEVEMENTS.length*100)}%"></div></div>
+      <div class="ach-grid">${ACHIEVEMENTS.map(x=>`<div class="ach-item${a[x.id]?" got":""}">
+        <div class="ach-ico">${a[x.id]?x.ico:"🔒"}</div>
+        <div class="ach-name">${x.name}</div>
+        <div class="ach-desc">${x.desc}</div>
+      </div>`).join("")}</div>
+    </div>`;
+  }
+  // ---------- 游戏厅入口 ----------
+  function buildArcade(body){
+    const items=[
+      ["music","🎵","芯片音乐","用代码现场合成的 8-bit 旋律，不联网也能听"],
+      ["tetris","🧱","俄罗斯方块","经典永不过时，键盘方向键操作"],
+      ["mines","💣","扫雷",'从 9×9 开始，右键插旗'],
+      ["snake","🐍","贪吃蛇","吃掉食物长大，别撞墙"],
+      ["theme","🎨","主题中心","四套桌面主题，点一下就换"],
+      ["achieve","🏆","成就","看看自己解锁了多少"],
+    ];
+    body.innerHTML=`<div class="app-pad">
+      <h2>游戏厅</h2><div class="subtitle">博客完整版专属 · 底层是真 Linux，上面这些是给你放松的</div>
+      <div class="arcade-grid">${items.map(([id,ico,name,desc])=>`<button class="arcade-tile" data-app="${id}">
+        <span class="arcade-ico">${ico}</span><span class="arcade-name">${name}</span><span class="arcade-desc">${desc}</span>
+      </button>`).join("")}</div>
+      <div class="callout"><b>小提示</b><br>这些小游戏和音乐都是网页层的应用，不会拖慢底下的 Linux。玩累了点右下角 ⋯ 回到系统。</div>
+    </div>`;
+    body.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>{
+      const id=b.dataset.app;unlockAch("game");openApp(id);
+    }));
+  }
+  // ---------- 芯片音乐（Web Audio 实时合成，零音频文件）----------
+  function buildMusic(body){
+    body.innerHTML=`<div class="music-app">
+      <div class="music-head"><span class="music-note">♫</span><div><div class="music-title">NOVA CHIPTUNE</div><div class="music-sub">纯代码合成 · 无需下载</div></div></div>
+      <div class="music-tracks"></div>
+      <div class="music-ctrl">
+        <button class="btn btn-primary music-play">▶ 播放</button>
+        <label class="music-vol">音量 <input type="range" min="0" max="100" value="35"></label>
+        <span class="music-status">已停止</span>
+      </div>
+      <div class="music-eq"></div>
+    </div>`;
+    const TRACKS=[
+      {name:"开机自检",bpm:132,notes:[64,67,71,76,71,67,64,59,62,67,71,74,71,67,62,59]},
+      {name:"深夜编码",bpm:104,notes:[57,60,64,69,64,60,57,55,59,62,67,62,59,55,52,55]},
+      {name:"像素世界",bpm:148,notes:[72,76,79,84,79,76,72,67,69,72,76,81,76,72,69,67]},
+    ];
+    let ctx=null,cur=0,timer=null,step=0,playing=false;
+    const tracksEl=body.querySelector(".music-tracks"),statusEl=body.querySelector(".music-status");
+    const playBtn=body.querySelector(".music-play"),volEl=body.querySelector(".music-vol input");
+    const eqEl=body.querySelector(".music-eq");
+    for(let i=0;i<16;i++){const b=document.createElement("span");eqEl.appendChild(b);}
+    const bars=eqEl.querySelectorAll("span");
+    TRACKS.forEach((t,i)=>{
+      const b=document.createElement("button");b.className="music-track"+(i===0?" on":"");
+      b.textContent=(i+1)+". "+t.name+" · "+t.bpm+" BPM";
+      b.addEventListener("click",()=>{cur=i;tracksEl.querySelectorAll(".music-track").forEach(x=>x.classList.remove("on"));b.classList.add("on");if(playing){clearInterval(timer);playSeq();}});
+      tracksEl.appendChild(b);
+    });
+    function noteHz(n){return 440*Math.pow(2,(n-69)/12);}
+    function beep(hz,dur){
+      if(!ctx)return;
+      const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="square";o.frequency.value=hz;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime((volEl.value/100)*0.18,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.02);
+    }
+    function playSeq(){
+      const t=TRACKS[cur];step=0;
+      const tick=()=>{
+        const n=t.notes[step%t.notes.length];
+        beep(noteHz(n),0.12);
+        if(step%2===0)beep(noteHz(n-12),0.09);
+        bars.forEach((bar,i)=>{bar.style.height=(6+Math.abs(Math.sin((step+i)*0.8))*22)+"px";});
+        step++;
+      };
+      tick();timer=setInterval(tick,60000/t.bpm/2);
+    }
+    playBtn.addEventListener("click",()=>{
+      if(playing){clearInterval(timer);playing=false;playBtn.textContent="▶ 播放";statusEl.textContent="已暂停";bars.forEach(b=>b.style.height="4px");return;}
+      if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){statusEl.textContent="浏览器不支持音频";return;}}
+      if(ctx.state==="suspended")ctx.resume();
+      playing=true;playBtn.textContent="⏸ 暂停";statusEl.textContent="正在播放 · "+TRACKS[cur].name;
+      unlockAch("music");playSeq();
+    });
+  }
+  // ---------- 俄罗斯方块 ----------
+  function buildTetris(body){
+    body.innerHTML=`<div class="tetris-app">
+      <div class="tetris-hud"><span>得分 <b class="ts-score">0</b></span><span>消行 <b class="ts-lines">0</b></span><button class="btn btn-primary ts-start">开始</button></div>
+      <canvas class="ts-cv" width="240" height="440"></canvas>
+      <div class="snake-hint">← → 移动 · ↑ 旋转 · ↓ 加速 · 空格直接落下</div>
+    </div>`;
+    const cv=body.querySelector(".ts-cv"),ctx=cv.getContext("2d");
+    const W=10,H=22,S=20;
+    const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,1],[1,1,1]]];
+    const COLORS=["#00d8ff","#ffd93d","#c77dff","#ff6b6b","#57e389","#ff9f43","#4d96ff"];
+    let grid,cur,sx,sy,score,lines,timer=null,over=false;
+    const scoreEl=body.querySelector(".ts-score"),linesEl=body.querySelector(".ts-lines");
+    function blank(){return Array.from({length:H},()=>Array(W).fill(-1));}
+    function spawn(){const i=Math.floor(Math.random()*SHAPES.length);cur=SHAPES[i];curColor=Math.floor(Math.random()*COLORS.length);sx=Math.floor((W-cur[0].length)/2);sy=0;if(hit(sx,sy,cur)){over=true;stop();draw();}}
+    function hit(x,y,sh){for(let r=0;r<sh.length;r++)for(let c=0;c<sh[r].length;c++){if(!sh[r][c])continue;const gx=x+c,gy=y+r;if(gx<0||gx>=W||gy>=H||(gy>=0&&grid[gy][gx]!==-1))return true;}return false;}
+    let curColor=0;
+    function fixColor(){for(let r=0;r<cur.length;r++)for(let c=0;c<cur[r].length;c++){if(cur[r][c]&&sy+r>=0)grid[sy+r][sx+c]=curColor;}}
+    function clearLines(){let n=0;for(let y=H-1;y>=0;y--){if(grid[y].every(v=>v!==-1)){grid.splice(y,1);grid.unshift(Array(W).fill(-1));n++;y++;}}if(n){lines+=n;score+=n*n*100;linesEl.textContent=lines;scoreEl.textContent=score;unlockAch("game");}}
+    function drop(){if(!hit(sx,sy+1,cur)){sy++;}else{fixColor();clearLines();spawn();}draw();}
+    function draw(){
+      ctx.fillStyle="#0d1420";ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.strokeStyle="rgba(255,255,255,.05)";for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,H*S);ctx.stroke();}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(W*S,y*S);ctx.stroke();}
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x]!==-1){ctx.fillStyle=COLORS[grid[y][x]];ctx.fillRect(x*S+1,y*S+1,S-2,S-2);}
+      if(cur&&!over)for(let r=0;r<cur.length;r++)for(let c=0;c<cur[r].length;c++)if(cur[r][c]){ctx.fillStyle=COLORS[curColor];ctx.fillRect((sx+c)*S+1,(sy+r)*S+1,S-2,S-2);}
+      if(over){ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#fff";ctx.font="bold 22px sans-serif";ctx.textAlign="center";ctx.fillText("游戏结束",cv.width/2,cv.height/2);ctx.font="13px sans-serif";ctx.fillText("点「开始」再来一局",cv.width/2,cv.height/2+24);}
+    }
+    function reset(){grid=blank();score=0;lines=0;over=false;scoreEl.textContent="0";linesEl.textContent="0";curColor=Math.floor(Math.random()*COLORS.length);spawn();draw();}
+    function start(){if(timer)clearInterval(timer);reset();timer=setInterval(drop,420);}
+    function stop(){if(timer){clearInterval(timer);timer=null;}}
+    body.querySelector(".ts-start").addEventListener("click",start);
+    const handler=e=>{
+      if(!openWins.tetris||!openWins.tetris.classList.contains("focused"))return;
+      if(!timer||over)return;
+      const k=e.key;
+      if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(k))e.preventDefault();
+      if(k==="ArrowLeft"&&!hit(sx-1,sy,cur))sx--;
+      else if(k==="ArrowRight"&&!hit(sx+1,sy,cur))sx++;
+      else if(k==="ArrowDown")drop();
+      else if(k===" "){let d=0;while(!hit(sx,sy+1,cur)){sy++;d++;}drop();}
+      else if(k==="ArrowUp"){
+        const rot=cur[0].map((_,i)=>cur.map(row=>row[i]).reverse());
+        if(!hit(sx,sy,rot))cur=rot;
+      }
+      draw();
+    };
+    document.addEventListener("keydown",handler);
+    reset();
+  }
+  // ---------- 扫雷 ----------
+  function buildMines(body){
+    body.innerHTML=`<div class="mines-app">
+      <div class="mines-hud"><span>💣 <b class="mn-left">10</b></span><button class="btn btn-primary mn-restart">新一局</button></div>
+      <div class="mn-grid"></div>
+      <div class="snake-hint">左键翻开 · 右键插旗 · 9×9 / 10 雷</div>
+    </div>`;
+    const gridEl=body.querySelector(".mn-grid"),leftEl=body.querySelector(".mn-left");
+    const N=9,M=10;let cells,mines,opened,flags,dead,started;
+    function reset(){
+      cells=Array.from({length:N},()=>Array.from({length:N},()=>({mine:false,open:false,flag:false,n:0})));
+      mines=[];opened=0;flags=0;dead=false;started=false;leftEl.textContent=M;gridEl.innerHTML="";
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+        const b=document.createElement("button");b.className="mn-cell";b.dataset.x=x;b.dataset.y=y;
+        b.addEventListener("click",()=>open(x,y));
+        b.addEventListener("contextmenu",e=>{e.preventDefault();flag(x,y);});
+        gridEl.appendChild(b);
+      }
+      render();
+    }
+    function place(sx,sy){while(mines.length<M){const x=Math.floor(Math.random()*N),y=Math.floor(Math.random()*N);if(Math.abs(x-sx)<=1&&Math.abs(y-sy)<=1)continue;const k=y*N+x;if(mines.includes(k))continue;mines.push(k);cells[y][x].mine=true;}for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(cells[y][x].mine)continue;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const ny=y+dy,nx=x+dx;if(ny>=0&&ny<N&&nx>=0&&nx<N&&cells[ny][nx].mine)n++;}cells[y][x].n=n;}}
+    function open(x,y){
+      if(dead)return;
+      if(!started){place(x,y);started=true;}
+      const c=cells[y][x];if(c.open||c.flag)return;
+      if(c.mine){c.open=true;dead=true;render();return;}
+      const stack=[[x,y]];
+      while(stack.length){const [cx,cy]=stack.pop();const cc=cells[cy][cx];if(cc.open||cc.flag||cc.mine)continue;cc.open=true;opened++;
+        if(cc.n===0)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy;if(nx>=0&&nx<N&&ny>=0&&ny<N&&!cells[ny][nx].open)stack.push([nx,ny]);}
+      }
+      if(opened===N*N-M){dead=true;unlockAch("game");toast("🎉 扫雷通关！","ok");}
+      render();
+    }
+    function flag(x,y){if(dead)return;const c=cells[y][x];if(c.open)return;c.flag=!c.flag;flags+=c.flag?1:-1;leftEl.textContent=M-flags;render();}
+    function render(){
+      gridEl.querySelectorAll(".mn-cell").forEach(b=>{
+        const x=+b.dataset.x,y=+b.dataset.y,c=cells[y][x];
+        b.className="mn-cell"+(c.open?" open":"")+(c.flag?" flag":"")+(c.open&&c.mine?" boom":"");
+        if(c.open){b.textContent=c.mine?"💣":(c.n||"");if(c.n)b.dataset.n=c.n;}
+        else b.textContent=c.flag?"🚩":"";
+      });
+      if(dead)mines.forEach(k=>{const x=k%N,y=Math.floor(k/N),b=gridEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);if(b&&!cells[y][x].flag)b.className="mn-cell open boom";b.textContent="💣";});
+    }
+    body.querySelector(".mn-restart").addEventListener("click",reset);
+    reset();
+  }
+  // ---------- 主题中心（可视化切换 guest 桌面主题）----------
+  function buildThemeCenter(body){
+    const THEMES=[
+      {id:"dark",name:"极夜紫",c1:"#2d1b4e",c2:"#7c3aed",ico:"🌙"},
+      {id:"light",name:"晨光白",c1:"#f5f5f5",c2:"#3584e4",ico:"☀️"},
+      {id:"ocean",name:"深海青",c1:"#0b3d5c",c2:"#06b6d4",ico:"🌊"},
+      {id:"sunset",name:"落日橙",c1:"#5c2b1b",c2:"#f97316",ico:"🌅"},
+    ];
+    body.innerHTML=`<div class="app-pad">
+      <h2>主题中心</h2><div class="subtitle">四套桌面主题 · 点一下立刻换 · 也可在 Linux 里按 Ctrl+Alt+M</div>
+      <div class="theme-grid">${THEMES.map(t=>`<button class="theme-card" data-theme="${t.id}">
+        <div class="theme-preview" style="background:linear-gradient(135deg,${t.c1},${t.c2})"><span>${t.ico}</span><div class="tp-bar"></div><div class="tp-dock"></div></div>
+        <div class="theme-name">${t.name}</div>
+      </button>`).join("")}</div>
+      <div class="callout"><b>提示</b><br>主题切换命令会发到底层 Linux 执行，桌面窗口边框、面板、图标都会一起变。首次切换约需 1–2 秒。</div>
+    </div>`;
+    body.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>{
+      const id=b.dataset.theme;
+      if(state!==STATE.ON){toast("请先开机","err");return;}
+      sendCmd("/usr/local/bin/nova-theme.sh "+id,false);
+      unlockAch("theme");toast("已切换主题 · "+b.querySelector(".theme-name").textContent,"ok");
+    }));
+  }
   function buildAbout(body){
     body.innerHTML=`<div class="app-pad">
       <h2>关于本机</h2><div class="subtitle">NovaOS · 网页 Linux 桌面</div>
@@ -670,7 +995,6 @@
       <div class="info-card"><span>技术</span><b>x86 → WebAssembly JIT</b></div>
       <div class="info-card"><span>网络</span><b>virtio + fetch 后端</b></div>
       <div class="info-card"><span>版本</span><b>${NOVA_VERSION}</b></div>
-      <div class="info-card"><span>构建</span><b>${NOVA_BUILD}</b></div>
       <div class="callout" style="margin-top:20px"><b>感谢</b><br>基于 copy/v86 开源项目构建。此快速模式使用网页外壳;默认模式则是真 X11 桌面。</div>
     </div>`;
   }
@@ -784,6 +1108,26 @@
     });
   }
 
+  // ---------- 全屏 ----------
+  function toggleFullscreen(){
+    unlockAch("full");
+    try{
+      if(!document.fullscreenElement){
+        (document.documentElement.requestFullscreen||document.body.requestFullscreen).call(document.documentElement||document.body);
+      }else{
+        document.exitFullscreen();
+      }
+    }catch(e){toast("此浏览器不允许全屏，可按 F11","warn");}
+  }
+  if(el.novaFs)el.novaFs.addEventListener("click",e=>{e.stopPropagation();toggleFullscreen();});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="F11"){e.preventDefault();toggleFullscreen();}
+  });
+  document.addEventListener("fullscreenchange",()=>{
+    setTimeout(fitRealScreen,120);
+    if(el.novaFs)el.novaFs.textContent=document.fullscreenElement?"⛶":"⛶";
+  });
+
   // ---------- 系统菜单 ----------
   function wirePowerMenu(){
     el.btnPowerMenu.addEventListener("click",e=>{e.stopPropagation();el.powerMenu.hidden=!el.powerMenu.hidden;});
@@ -792,7 +1136,7 @@
     el.powerMenu.querySelectorAll("[data-sys]").forEach(b=>b.addEventListener("click",()=>{
       el.powerMenu.hidden=true;
       const s=b.dataset.sys;
-      if(s==="about"||s==="help")openApp(s);
+      if(s==="about"||s==="help"||s==="arcade")openApp(s);
       else if(s==="save"){openApp("save");setTimeout(saveCurrent,200);}
       else if(s==="load"){openApp("save");setTimeout(loadSave,200);}
       else if(s==="restart")restart();
@@ -900,9 +1244,7 @@
     if(readyPromise)readyPromise.then(r=>{readyResult=r;});
     // 阶段1:内核日志滚动(把系统启动时间包在动画里;快速启动时只做短滚屏)
     el.stageKernel.hidden=false;
-    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+" · "+NOVA_VERSION;
-    // 只有完整开机才需要下载 61MB 镜像;快速启动走本机快照,不显示进度条以免卡在 0%
-    if(!fast)showBootDl();
+    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+(BLOG_EDITION?" · FULL EDITION":"")+" · "+NOVA_VERSION;
     for(let i=0;i<KERNEL_LINES.length;i++){
       const line=KERNEL_LINES[i];
       klog(line, line.includes("OK")||line.includes("obtained")?"ok":(line.includes("Linux version")?"warn":""));
@@ -927,10 +1269,13 @@
     // 若系统还没好,继续留在署名页滚日志,而不是动画结束后空等
     let n=0;
     while(readyResult===null){
-      el.bootHint.textContent="NovaOS Boot Sequence · booting "+new Array((n%4)+2).join(".");
-      klog(BOOT_WAIT_LINES[n%BOOT_WAIT_LINES.length]);
+      const secs=n;
+      el.bootHint.textContent = fast
+        ? "NovaOS Quick Boot · 正在恢复桌面 " + new Array((n%4)+2).join(".")
+        : "首次启动正在加载 Linux · 约需 3 分钟 (" + secs + "s) · 之后再开只需 10 秒";
+      if(n%2===0)klog(BOOT_WAIT_LINES[n%BOOT_WAIT_LINES.length]);
       n++;
-      await sleep(900);
+      await sleep(1100);
     }
     if(readyResult===false){klog("[boot] ready timeout, entering desktop anyway");await sleep(1200);}
   }
@@ -951,19 +1296,18 @@
   function showFileHelp(){
     const stage=el.stageAuthor;
     if(!stage)return;
-    hideBootDl();
     el.stageKernel.hidden=true;el.stageLogo.hidden=true;
     stage.hidden=false;
-    el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开";
+    hideBootDl();
+    el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开 · "+NOVA_VERSION;
     stage.innerHTML=`<div style="max-width:640px;text-align:left;font-family:inherit">
       <div style="font-size:34px;margin-bottom:14px">🔒</div>
       <div style="font-size:18px;color:#33ff66;margin-bottom:10px">当前是 file:// 直接打开,浏览器安全规则不允许网页虚拟机加载 BIOS / 系统镜像,所以黑屏了。</div>
       <div style="font-size:14px;color:#9fdc9f;line-height:1.9">
         <b style="color:#33ff66">解决方法(二选一):</b><br>
         <b>① 本地预览:</b>在 web-linux 文件夹里运行 <span style="color:#ffe066">python -m http.server 8000</span>,然后浏览器访问 <span style="color:#ffe066">http://localhost:8000</span><br>
-        <b>② 直接在线打开:</b>访问 <span style="color:#ffe066">https://hwstudios6666.github.io/hugzhangsblog/play/web-linux/</span>,无需本地起服务
+        <b>② 在线直接玩:</b>打开 <a href="https://hwstudios6666.github.io/hugzhangsblog/play/web-linux/" style="color:#ffe066">hwstudios6666.github.io/hugzhangsblog/play/web-linux/</a>
       </div>
-      <div style="margin-top:14px;font-size:11px;color:#12632c">NovaOS ${NOVA_VERSION} · build ${NOVA_BUILD}</div>
     </div>`;
   }
 
@@ -973,6 +1317,7 @@
     if(location.protocol==="file:"){showFileHelp();return;}
     // 主机应用层:真 X11 模式下悬浮在 Linux 桌面上方;快速模式下就是整个桌面外壳
     buildDock();buildActivities();wirePowerMenu();
+    const pmArcade=$("pm-arcade");if(pmArcade&&BLOG_EDITION)pmArcade.hidden=false;
     if(REAL_DESKTOP){
       document.body.classList.add("real-desktop");
       el.realScreen.hidden=false;
