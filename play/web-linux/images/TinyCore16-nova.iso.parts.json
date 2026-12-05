@@ -1,5 +1,5 @@
 {
-  "size": 188743680,
+  "size": 207618048,
   "chunk": 8388608,
   "parts": [
     "TinyCore16-nova.iso.p001",
@@ -24,6 +24,8 @@
     "TinyCore16-nova.iso.p020",
     "TinyCore16-nova.iso.p021",
     "TinyCore16-nova.iso.p022",
-    "TinyCore16-nova.iso.p023"
+    "TinyCore16-nova.iso.p023",
+    "TinyCore16-nova.iso.p024",
+    "TinyCore16-nova.iso.p025"
   ]
 }
