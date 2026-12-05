@@ -394,3 +394,30 @@ body.real-desktop .dock{left:10px;top:50%;transform:translateY(-50%);opacity:.92
 .ach-ico{font-size:22px;width:28px;text-align:center}
 .ach-name{font-size:12.5px;font-weight:600}
 .ach-desc{font-size:10.5px;color:var(--text-faint);margin-top:2px}
+
+/* ============ 镜像下载进度条(开机屏内,真桌面模式始终可见) ============ */
+.boot-dl{position:absolute;bottom:10vh;left:50%;transform:translateX(-50%);z-index:3;
+  width:min(420px,76vw);display:flex;flex-direction:column;gap:7px}
+.boot-dl-track{height:4px;background:#0b2a14;border-radius:2px;overflow:hidden}
+.boot-dl-fill{height:100%;width:0;background:#33ff66;border-radius:2px;transition:width .25s linear}
+.boot-dl-text{font-size:11px;letter-spacing:1px;color:#2f9e4d;text-align:center;
+  font-family:"Lucida Console",Consolas,"Courier New",monospace}
+
+/* ============ 全局存档提示层(真桌面模式下 loading-overlay 不在 DOM) ============ */
+.global-busy{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;
+  background:rgba(6,9,13,.78);backdrop-filter:blur(3px);
+  font-size:13px;color:var(--text-dim)}
+.global-busy #global-busy-title{font-size:15px;color:var(--text);font-weight:600}
+
+/* ============ 尊重"减少动态效果"系统偏好(光敏友好) ============ */
+@media (prefers-reduced-motion:reduce){
+  .crt-overlay{display:none!important}
+  .kernel-log .kl-line{animation:none!important;opacity:1!important}
+  .boot-powered::after,.typing::after{animation:none!important}
+  .spinner{animation:none!important}
+  .window{animation:none!important}
+  .boot-screen{transition:none!important}
+  .boot-dl-fill{transition:none!important}
+  .boot-screen.out{opacity:1!important}
+}
