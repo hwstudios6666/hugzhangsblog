@@ -48,8 +48,8 @@ zc-console/
 │   ├── mcjs.html / mcjs-mobile.html   MC.js 双端入口
 │   ├── game-select.html 早期游戏选择器（历史文件）
 │   ├── hwstudios/      HW Studios 站点整套镜像
-│   └── web-linux/      NovaOS 完整源码（36 MB，真 v86 虚拟机）
-├── downloads/          12 个可下载 ZIP，合计约 249 MB
+│   └── web-linux/      NovaOS 16 完整源码（约 69 MB，真 v86 虚拟机）
+├── downloads/          12 个可下载 ZIP，合计约 288 MB
 │   ├─ 小工具：soundboard / image-blocker / noteos
 │   ├─ 游戏：hw-mini-games / fangkuai-runner / novaos-web-linux
 │   ├─ 素材：school-progress / myos-assets / modeling-blender
@@ -78,7 +78,7 @@ zc-console/
 ## 试玩与下载
 
 - 试玩入口：`play/index.html`。11 个可打开版本（含源码版、站点镜像、双端入口、历史文件），点击卡片新窗口打开。
-- NovaOS 已同步到带**快速启动**的新版：首次冷启动约 80–120 秒，之后从本机快照恢复，约 10 秒进桌面。
+- NovaOS 已升级到 **16 版**（智哥自制的"博客版"）：TinyCore 16.2 / 内核 6.12，重做的 Openbox + tint2 深色桌面，自带文件管理、终端、浏览器、画图等软件，联网走 wisp 中继能 ping 通外网。首次冷启动约 3 分钟，之后从快照恢复约 10 秒进桌面。源码和 ZIP 都换成了新版。
   - 本地预览：在 `zc-console` 根目录运行 `python -m http.server 8000`，访问 `http://localhost:8000/play/web-linux/`；或在 `play/web-linux` 内运行，访问 `http://localhost:8000`。
   - 双击 `file://` 会显示绿色提示页，不再黑屏。
   - 上传后直接点 GitHub Pages 链接即可，访客不用运行任何命令。HTTPS 页面下虚拟网卡的部分 `http://` 请求可能被浏览器拦截，只影响虚拟机联网，不影响开机。

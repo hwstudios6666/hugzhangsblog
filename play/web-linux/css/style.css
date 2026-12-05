@@ -73,13 +73,31 @@ button{font-family:inherit;cursor:pointer}
   image-rendering:auto;outline:none;
 }
 .real-screen.locked{cursor:none}
+/* 真桌面模式:X11 画布在底层,主机应用层(顶栏/Dock/悬浮窗)在上,层间鼠标穿透 */
+body.real-desktop .desktop{
+  z-index:20;background:transparent;pointer-events:none;
+}
+body.real-desktop .wallpaper-glow,
+body.real-desktop .desktop-icons{display:none!important}
+/* v3:guest 桌面自带 tint2 顶栏 + wbar Dock,主机外壳隐藏,只留一颗悬浮工具按钮 */
 body.real-desktop .gnome-topbar,
-body.real-desktop .dock,
-body.real-desktop .desktop-icons,
-body.real-desktop .windows-layer,
+body.real-desktop .dock{display:none!important}
+body.real-desktop .window,
 body.real-desktop .power-menu,
 body.real-desktop .activities,
-body.real-desktop .toast{display:none!important}
+body.real-desktop .toast{pointer-events:auto}
+body.real-desktop .windows-layer{position:absolute;inset:0}
+/* 悬浮工具按钮:右下角,点开系统菜单 */
+.nova-tools{
+  position:fixed;right:16px;bottom:16px;z-index:30;display:none;
+  width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+  background:rgba(18,22,32,.72);color:#cfd8e8;font-size:18px;line-height:1;
+  cursor:pointer;backdrop-filter:blur(6px);transition:.18s;
+}
+.nova-tools:hover{background:rgba(40,60,100,.9);color:#fff}
+body.real-desktop .nova-tools{display:block;pointer-events:auto}
+body.real-desktop #power-menu{left:auto;right:16px;top:auto;bottom:62px}
+body.real-desktop .dock{left:10px;top:50%;transform:translateY(-50%);opacity:.92}
 
 /* ============ 桌面(快速模式) ============ */
 .desktop{position:fixed;inset:0;overflow:hidden;
@@ -253,3 +271,58 @@ body.real-desktop .toast{display:none!important}
   .tb-date{display:none}
   .window{border-radius:10px}
 }
+
+/* ============ 应用:浏览器 ============ */
+.web-app{display:flex;flex-direction:column;height:100%;min-height:0}
+.web-bar{display:flex;gap:6px;padding:8px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.web-url{flex:1;background:#0f1720;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 10px;font-size:13px;outline:none;font-family:var(--mono)}
+.web-url:focus{border-color:var(--gnome-accent)}
+.web-btn{background:rgba(255,255,255,.08);border:0;border-radius:7px;color:var(--text);width:30px;height:30px;font-size:14px;flex-shrink:0}
+.web-btn:hover{background:rgba(255,255,255,.16)}
+.web-go{width:38px}
+.web-marks{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:#101a24;border-bottom:1px solid var(--line-soft);flex-shrink:0}
+.mark-chip{font-size:11.5px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:#16202b;color:var(--text-dim);white-space:nowrap}
+.mark-chip:hover{border-color:var(--gnome-accent);color:var(--text)}
+.web-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
+.web-note{padding:6px 10px;font-size:11px;color:var(--text-faint);background:#101a24;border-top:1px solid var(--line-soft)}
+
+/* ============ 应用:记事本 ============ */
+.notes-app{display:flex;flex-direction:column;height:100%}
+.notes-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.notes-status{font-size:12px;color:var(--text-faint)}
+.notes-area{flex:1;background:transparent;border:0;outline:none;resize:none;color:var(--text);font-size:14px;line-height:1.7;padding:12px;font-family:inherit}
+
+/* ============ 应用:计算器 ============ */
+.calc-app{display:flex;flex-direction:column;height:100%;background:#101820}
+.calc-disp{padding:18px 14px;text-align:right;font-size:30px;font-family:var(--mono);color:var(--text);min-height:64px;overflow-x:auto;white-space:nowrap}
+.calc-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.calc-btn{border:1px solid var(--line);background:#16202b;color:var(--text);font-size:17px;border-radius:8px}
+.calc-btn:active{filter:brightness(1.5)}
+.calc-btn:nth-child(-n+4){background:#1c2a38;color:var(--gnome-accent-2)}
+.calc-eq{background:var(--gnome-accent)!important;color:#fff!important}
+
+/* ============ 应用:画板 ============ */
+.paint-app{display:flex;flex-direction:column;height:100%;background:#0f1720}
+.paint-tools{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;display:inline-block}
+.swatch.on{border-color:#fff}
+.paint-size{width:90px;accent-color:var(--gnome-accent-2)}
+.paint-canvas{flex:1;min-height:0;width:100%;touch-action:none;cursor:crosshair;background:#fff}
+
+/* ============ 应用:贪吃蛇 ============ */
+.snake-app{display:flex;flex-direction:column;height:100%;align-items:center;background:#0f1720;padding:10px;gap:10px}
+.snake-hud{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--text-dim)}
+.snake-hud b{color:var(--text);font-family:var(--mono)}
+.sn-cv{border:1px solid var(--line);border-radius:8px;max-width:100%}
+.snake-hint{font-size:11.5px;color:var(--text-faint);text-align:center}
+
+/* 浏览器起始页 */
+.web-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#14212e,#0e1620);padding:20px;overflow:auto}
+.wh-logo{font-size:52px}
+.wh-title{font-size:20px;font-weight:700;color:var(--text)}
+.wh-tip{font-size:12.5px;color:var(--text-dim)}
+.wh-cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.wh-card{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;padding:14px 8px;background:#16222e;border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:12.5px}
+.wh-card span{font-size:26px}
+.wh-card:hover{border-color:var(--gnome-accent);background:#1b2a38}
+.wh-note{font-size:11px;color:var(--text-faint);max-width:420px;text-align:center;line-height:1.7}

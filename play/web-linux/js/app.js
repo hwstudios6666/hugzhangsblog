@@ -25,6 +25,7 @@
     actSearch: $("act-search-input"),
     btnActivities: $("btn-activities"),
     btnPowerMenu: $("btn-power-menu"),
+    novaTools: $("nova-tools"),
     tbClock: $("tb-clock"),
     tbDate: $("tb-date"),
     tbNet: $("tb-net"),
@@ -47,7 +48,7 @@
   const DB_NAME = "web-linux-saves";
   const STORE = "states";
   const SAVE_KEY = "last";      // 手动存档
-  const FAST_KEY = "fastboot";  // 自动快照(快速启动用)
+  const FAST_KEY = "fastboot16";  // 自动快照(快速启动用)
 
   function fmtSize(b){ if(b<1024)return b+" B"; if(b<1048576)return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function toast(msg,kind){ clearTimeout(toastTimer); el.toast.textContent=msg; el.toast.className="toast"+(kind?" "+kind:""); el.toast.hidden=false; toastTimer=setTimeout(()=>el.toast.hidden=true,3200); }
@@ -116,10 +117,10 @@
     };
     if(REAL_DESKTOP){
       // 默认:真正跑在 v86 里的 TinyCore X11 桌面,NE2000 网卡走浏览器 fetch 后端
-      opts.memory_size=128*1024*1024;
+      opts.memory_size=256*1024*1024;
       opts.screen_container=el.realScreen;
-      opts.cdrom={url:"images/TinyCore14-current.iso",async:false};
-      opts.net_device={type:"ne2k",relay_url:"fetch"};
+      opts.cdrom={url:"images/TinyCore16-nova.iso",async:false};
+      opts.net_device={type:"ne2k",relay_url:"wisps://wisp.mercurywork.shop/"};
     }else{
       // 快速模式:Buildroot 终端 + 网页外壳
       opts.memory_size=64*1024*1024;
@@ -195,7 +196,7 @@
         clearInterval(xiv);
         setStatus(STATE.ON);setNet(true);
         klog("[boot] display timeout, entering desktop anyway");
-      },120000);
+      },420000);
     }
     emu.add_listener("emulator-started",onStarted);
     emu.add_listener("emulator-ready",onStarted);
@@ -287,33 +288,255 @@
 
   // ---------- 应用注册表 ----------
   const APPS={
+    web:{name:"浏览器",icon:"🧭",win:920,hei:640,x:120,y:50,build:buildWeb},
     terminal:{name:"终端",icon:">_",win:680,hei:480,x:130,y:70,build:buildTerminal},
-    files:{name:"文件管理器",icon:"档",win:520,hei:420,x:200,y:100,build:buildFiles},
-    browser:{name:"联网应用",icon:"网",win:560,hei:460,x:180,y:90,build:buildBrowser},
+    notes:{name:"记事本",icon:"📝",win:560,hei:480,x:170,y:80,build:buildNotes},
+    calc:{name:"计算器",icon:"🧮",win:300,hei:420,x:260,y:90,build:buildCalc},
+    paint:{name:"画板",icon:"🎨",win:720,hei:560,x:150,y:60,build:buildPaint},
+    snake:{name:"贪吃蛇",icon:"🐍",win:420,hei:520,x:240,y:70,build:buildSnake},
+    files:{name:"文件管理器",icon:"📁",win:520,hei:420,x:200,y:100,build:buildFiles},
+    browser:{name:"联网应用",icon:"🌐",win:560,hei:460,x:180,y:90,build:buildBrowser},
     help:{name:"使用指南",icon:"?",win:640,hei:500,x:220,y:80,build:buildHelp},
-    monitor:{name:"系统监视器",icon:"表",win:520,hei:420,x:240,y:120,build:buildMonitor},
-    save:{name:"存档管理",icon:"存",win:480,hei:360,x:260,y:140,build:buildSave},
+    monitor:{name:"系统监视器",icon:"📊",win:520,hei:420,x:240,y:120,build:buildMonitor},
+    save:{name:"存档管理",icon:"💾",win:480,hei:360,x:260,y:140,build:buildSave},
     about:{name:"关于本机",icon:"ⓘ",win:480,hei:400,x:280,y:100,build:buildAbout},
   };
-  const DOCK_APPS=["terminal","files","browser","help","monitor","save","about"];
-  const DESKTOP_APPS=["help","browser","files","save"];
+  // 真 X11 模式:Dock 放主机应用(Linux 桌面在底层,应用悬浮在上面)
+  // 快速模式:保留原来的 Buildroot 终端套件
+  const DOCK_APPS = REAL_DESKTOP
+    ? ["web","notes","calc","paint","snake","save","help","about"]
+    : ["terminal","files","browser","help","monitor","save","about"];
+  const DESKTOP_APPS = REAL_DESKTOP ? [] : ["help","browser","files","save"];
 
   function buildTerminal(body){
     body.innerHTML=$("tpl-terminal").innerHTML;
     fitScreen();
     body.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()=>sendCmd(b.dataset.cmd)));
   }
+  // ---------- 浏览器 ----------
+  function buildWeb(body){
+    body.innerHTML=`<div class="web-app">
+      <div class="web-bar">
+        <button class="web-btn" data-act="home" title="起始页">⌂</button>
+        <button class="web-btn" data-act="reload" title="刷新">⟳</button>
+        <input class="web-url" type="text" spellcheck="false" placeholder="输入网址回车打开 · 输入关键词回车用必应搜索">
+        <button class="web-btn web-go" title="打开">→</button>
+        <button class="web-btn" data-act="newtab" title="在新标签页打开当前网址">↗</button>
+      </div>
+      <div class="web-marks">
+        <button class="mark-chip" data-url="https://www.openstreetmap.org/export/embed.html?bbox=116.2,39.8,116.6,40.05&layer=mapnik">北京地图</button>
+        <button class="mark-chip" data-url="https://open-meteo.com/">实时天气</button>
+        <button class="mark-chip" data-url="https://example.com/">Example</button>
+        <button class="mark-chip" data-newtab="https://www.bing.com/search?q=NovaOS">必应搜索 ↗</button>
+        <button class="mark-chip" data-newtab="https://www.bilibili.com/">B站 ↗</button>
+        <button class="mark-chip" data-newtab="https://www.baidu.com/">百度 ↗</button>
+      </div>
+      <div class="web-home">
+        <div class="wh-logo">🧭</div>
+        <div class="wh-title">NovaOS 浏览器</div>
+        <div class="wh-tip">在地址栏输入网址回车访问;输入文字回车则用必应搜索(新标签页)</div>
+        <div class="wh-cards">
+          <button class="wh-card" data-url="https://www.openstreetmap.org/export/embed.html?bbox=116.2,39.8,116.6,40.05&layer=mapnik"><span>🗺️</span>北京地图</button>
+          <button class="wh-card" data-url="https://open-meteo.com/"><span>🌤️</span>实时天气</button>
+          <button class="wh-card" data-newtab="https://www.bilibili.com/"><span>📺</span>B站 ↗</button>
+          <button class="wh-card" data-newtab="https://www.bing.com/"><span>🔍</span>必应 ↗</button>
+        </div>
+        <div class="wh-note">B站、百度、必应等网站禁止被嵌入框架,点它们会用新标签页打开;其余地址栏输入即可逛。</div>
+      </div>
+      <iframe class="web-frame" style="display:none" referrerpolicy="no-referrer"></iframe>
+      <div class="web-note">如果页面空白,说明该网站拒绝被嵌入 —— 点 ↗ 用新标签页打开。</div>
+    </div>`;
+    const url=body.querySelector(".web-url"),frame=body.querySelector(".web-frame"),
+          home=body.querySelector(".web-home");
+    function showHome(){home.style.display="flex";frame.style.display="none";frame.src="about:blank";url.value="";}
+    function go(u){
+      u=(u||"").trim();
+      if(!u){showHome();return;}
+      if(!/^https?:\/\//i.test(u)){
+        if(/^[\w-]+(\.[\w-]+)+/.test(u))u="https://"+u;
+        else{window.open("https://www.bing.com/search?q="+encodeURIComponent(u),"_blank");return;}
+      }
+      home.style.display="none";frame.style.display="block";
+      try{frame.src=u;}catch(e){}
+      url.value=u;
+    }
+    body.querySelector(".web-go").addEventListener("click",()=>go(url.value));
+    url.addEventListener("keydown",e=>{if(e.key==="Enter")go(url.value);});
+    body.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+      const a=b.dataset.act;
+      if(a==="home")showHome();
+      else if(a==="reload"){const s=frame.src;if(s&&s!=="about:blank")frame.src=s;}
+      else if(a==="newtab"){if(url.value)window.open(url.value,"_blank");}
+    }));
+    body.querySelectorAll(".mark-chip,.wh-card").forEach(b=>b.addEventListener("click",()=>{
+      if(b.dataset.newtab){window.open(b.dataset.newtab,"_blank");return;}
+      go(b.dataset.url);
+    }));
+    showHome();
+  }
+  // ---------- 记事本 ----------
+  function buildNotes(body){
+    const KEY="novaos-notes";
+    body.innerHTML=`<div class="notes-app">
+      <div class="notes-bar">
+        <span class="notes-status">自动保存到本机</span>
+        <button class="btn notes-clear">清空</button>
+      </div>
+      <textarea class="notes-area" placeholder="想写什么就写什么…关闭窗口、重启电脑都不会丢。"></textarea>
+    </div>`;
+    const area=body.querySelector(".notes-area"),st=body.querySelector(".notes-status");
+    try{area.value=localStorage.getItem(KEY)||"";}catch(e){}
+    let nt=null;
+    area.addEventListener("input",()=>{
+      st.textContent="正在保存…";
+      clearTimeout(nt);
+      nt=setTimeout(()=>{
+        try{localStorage.setItem(KEY,area.value);}catch(e){}
+        st.textContent="已保存 · "+new Date().toLocaleTimeString("zh-CN",{hour12:false});
+      },400);
+    });
+    body.querySelector(".notes-clear").addEventListener("click",()=>{area.value="";try{localStorage.removeItem(KEY);}catch(e){}st.textContent="已清空";});
+  }
+  // ---------- 计算器 ----------
+  function buildCalc(body){
+    body.innerHTML=`<div class="calc-app">
+      <div class="calc-disp" id="calc-disp">0</div>
+      <div class="calc-grid">
+        ${["C","←","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="].map(k=>`<button class="calc-btn${k==="="?' calc-eq':""}" data-k="${k}">${k}</button>`).join("")}
+      </div>
+    </div>`;
+    const disp=body.querySelector(".calc-disp");
+    let expr="";
+    function show(){disp.textContent=expr||"0";}
+    function calc(){
+      try{
+        const js=expr.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-").replace(/%/g,"/100");
+        if(!/^[-+*/(). 0-9]*$/.test(js))return "?";
+        const v=Function('"use strict";return('+js+')')();
+        return (typeof v==="number"&&isFinite(v))?String(Math.round(v*1e10)/1e10):"?";
+      }catch(e){return"?";}
+    }
+    body.querySelectorAll(".calc-btn").forEach(b=>b.addEventListener("click",()=>{
+      const k=b.dataset.k;
+      if(k==="C")expr="";
+      else if(k==="←")expr=expr.slice(0,-1);
+      else if(k==="⌫")expr=expr.slice(0,-1);
+      else if(k==="=")expr=calc();
+      else expr+=k;
+      show();
+    }));
+  }
+  // ---------- 画板 ----------
+  function buildPaint(body){
+    body.innerHTML=`<div class="paint-app">
+      <div class="paint-tools">
+        <span class="swatch on" data-c="#2d7ff9" style="background:#2d7ff9"></span>
+        <span class="swatch" data-c="#e5484d" style="background:#e5484d"></span>
+        <span class="swatch" data-c="#30a46c" style="background:#30a46c"></span>
+        <span class="swatch" data-c="#f5a623" style="background:#f5a623"></span>
+        <span class="swatch" data-c="#8e4ec6" style="background:#8e4ec6"></span>
+        <span class="swatch" data-c="#1c2530" style="background:#1c2530"></span>
+        <input class="paint-size" type="range" min="1" max="30" value="4" title="笔刷大小">
+        <button class="btn paint-eraser">橡皮</button>
+        <button class="btn paint-clear">清空</button>
+        <button class="btn btn-primary paint-save">保存 PNG</button>
+      </div>
+      <canvas class="paint-canvas" width="1000" height="640"></canvas>
+    </div>`;
+    const cv=body.querySelector(".paint-canvas"),ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+    let color="#2d7ff9",size=4,drawing=false,last=null;
+    body.querySelectorAll(".swatch").forEach(s=>s.addEventListener("click",()=>{
+      body.querySelectorAll(".swatch").forEach(x=>x.classList.remove("on"));
+      s.classList.add("on");color=s.dataset.c;
+    }));
+    body.querySelector(".paint-size").addEventListener("input",e=>size=+e.target.value);
+    body.querySelector(".paint-eraser").addEventListener("click",()=>{color="#ffffff";body.querySelectorAll(".swatch").forEach(x=>x.classList.remove("on"));});
+    body.querySelector(".paint-clear").addEventListener("click",()=>{ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);});
+    body.querySelector(".paint-save").addEventListener("click",()=>{
+      const a=document.createElement("a");
+      a.download="novaos-painting.png";a.href=cv.toDataURL("image/png");a.click();
+    });
+    function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+    cv.addEventListener("pointerdown",e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);});
+    cv.addEventListener("pointermove",e=>{
+      if(!drawing)return;
+      const p=pos(e);
+      ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+      last=p;
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>cv.addEventListener(ev,()=>{drawing=false;}));
+  }
+  // ---------- 贪吃蛇 ----------
+  function buildSnake(body){
+    body.innerHTML=`<div class="snake-app">
+      <div class="snake-hud">
+        <span>得分 <b class="sn-score">0</b></span>
+        <span>最高 <b class="sn-best">0</b></span>
+        <button class="btn btn-primary sn-start">开始 / 空格</button>
+      </div>
+      <canvas class="sn-cv" width="320" height="320"></canvas>
+      <div class="snake-hint">方向键控制 · 吃到食物 +1 · 撞墙或咬到自己就结束</div>
+    </div>`;
+    const cv=body.querySelector(".sn-cv"),ctx=cv.getContext("2d");
+    const N=16,S=20;
+    let snake,dir,food,score,timer=null,dead=false;
+    let best=0;try{best=+localStorage.getItem("novaos-snake-best")||0;}catch(e){}
+    const bestEl=body.querySelector(".sn-best"),scoreEl=body.querySelector(".sn-score");
+    bestEl.textContent=best;
+    function reset(){snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};score=0;dead=false;scoreEl.textContent="0";spawnFood();}
+    function spawnFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(snake&&snake.some(s=>s.x===food.x&&s.y===food.y));}
+    function draw(){
+      ctx.fillStyle="#101820";ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle="#f5a623";ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,7,0,7);ctx.fill();
+      snake.forEach((s,i)=>{ctx.fillStyle=i===0?"#30a46c":"#2d7ff9";ctx.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);});
+      if(dead){ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#fff";ctx.font="bold 22px sans-serif";ctx.textAlign="center";ctx.fillText("游戏结束",cv.width/2,cv.height/2-6);ctx.font="13px sans-serif";ctx.fillText("按空格再来一局",cv.width/2,cv.height/2+18);}
+    }
+    function step(){
+      if(dead)return;
+      const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+      if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){
+        dead=true;draw();
+        if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem("novaos-snake-best",String(best));}catch(e){}}
+        return;
+      }
+      snake.unshift(h);
+      if(h.x===food.x&&h.y===food.y){score++;scoreEl.textContent=score;spawnFood();}
+      else snake.pop();
+      draw();
+    }
+    function toggle(){
+      if(timer){clearInterval(timer);timer=null;return;}
+      if(dead||!snake)reset();
+      timer=setInterval(step,110);
+    }
+    body.querySelector(".sn-start").addEventListener("click",toggle);
+    const handler=e=>{
+      const w=openWins.snake;
+      if(!w||!w.classList.contains("focused"))return;
+      const m={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
+      if(m[e.key]){
+        e.preventDefault();
+        const d=m[e.key];
+        if(snake&&!dead&&!(d.x===-dir.x&&d.y===-dir.y))dir=d;
+      }else if(e.key===" "){e.preventDefault();toggle();}
+      else if(e.key==="Escape"&&timer){clearInterval(timer);timer=null;}
+    };
+    document.addEventListener("keydown",handler);
+    reset();draw();
+  }
   function buildFiles(body){
     body.innerHTML=`<div class="app-pad">
       <h2>文件管理器</h2><div class="subtitle">主目录 · /root</div>
       <p>这台机器的文件都在这里。点击下面的文件即可在终端里打开或运行对应功能。</p>
       <div class="app-grid">
-        <button class="app-tile" data-fcmd="ls -l"><span class="app-ico">文</span>文件列表</button>
-        <button class="app-tile" data-fcmd="uname -a"><span class="app-ico">文</span>系统信息</button>
-        <button class="app-tile" data-fcmd="ps"><span class="app-ico">文</span>进程列表</button>
-        <button class="app-tile" data-fcmd="df -h"><span class="app-ico">文</span>磁盘空间</button>
-        <button class="app-tile" data-fcmd="vi note.txt"><span class="app-ico">记</span>写个笔记</button>
-        <button class="app-tile" data-fapp="help"><span class="app-ico">档</span>使用指南</button>
+        <button class="app-tile" data-fcmd="ls -l"><span class="app-ico">📄</span>文件列表</button>
+        <button class="app-tile" data-fcmd="uname -a"><span class="app-ico">📄</span>系统信息</button>
+        <button class="app-tile" data-fcmd="ps"><span class="app-ico">📄</span>进程列表</button>
+        <button class="app-tile" data-fcmd="df -h"><span class="app-ico">📄</span>磁盘空间</button>
+        <button class="app-tile" data-fcmd="vi note.txt"><span class="app-ico">📝</span>写个笔记</button>
+        <button class="app-tile" data-fapp="help"><span class="app-ico">📁</span>使用指南</button>
       </div>
       <div class="callout"><b>小知识</b><br>这些其实是真的 Linux 命令。点一下,命令会打进终端 —— 你也可以自己在终端里敲,效果一样。</div>
     </div>`;
@@ -326,13 +549,13 @@
       <div class="subtitle">浏览器安全规则允许访问公开 API</div>
       <p>虚拟机通过浏览器代发请求,可以抓取真·互联网内容。点击即抓取,结果显示在终端里。</p>
       <div class="app-grid">
-        <button class="app-tile net-tile" data-net="zen"><span class="app-ico">言</span>每日名言</button>
-        <button class="app-tile net-tile" data-net="joke"><span class="app-ico">笑</span>随机笑话</button>
-        <button class="app-tile net-tile" data-net="weather"><span class="app-ico">天</span>实时天气</button>
-        <button class="app-tile net-tile" data-net="ip"><span class="app-ico">位</span>我的公网IP</button>
+        <button class="app-tile net-tile" data-net="zen"><span class="app-ico">💬</span>每日名言</button>
+        <button class="app-tile net-tile" data-net="joke"><span class="app-ico">😄</span>随机笑话</button>
+        <button class="app-tile net-tile" data-net="weather"><span class="app-ico">🌤</span>实时天气</button>
+        <button class="app-tile net-tile" data-net="ip"><span class="app-ico">📍</span>我的公网IP</button>
         <button class="app-tile net-tile" data-net="repo"><span class="app-ico">⭐</span>GitHub项目</button>
-        <button class="app-tile net-tile" data-net="dog"><span class="app-ico">犬</span>随机小狗</button>
-        <button class="app-tile net-tile" data-net="todo"><span class="app-ico">勾</span>待办示例</button>
+        <button class="app-tile net-tile" data-net="dog"><span class="app-ico">🐕</span>随机小狗</button>
+        <button class="app-tile net-tile" data-net="todo"><span class="app-ico">✓</span>待办示例</button>
         <button class="app-tile net-tile" data-net="nethelp"><span class="app-ico">⁉</span>联网说明</button>
       </div>
       <div class="callout"><b>能访问什么?</b><br>只能访问允许跨域(CORS)的公开接口,如 GitHub、天气、笑话等。普通网页(如 baidu.com)抓不了 —— 这是浏览器的安全规则,不是机器坏了。</div>
@@ -344,18 +567,18 @@
     body.innerHTML=`<div class="app-pad" id="help-pad">
       <h2>使用指南</h2><div class="subtitle">NovaOS 快速上手</div>
       <h3>开机与打字</h3>
-      <p>这台电脑<b>打开网页就自动开机</b>,几秒后进入 <code>~#</code> 提示符。点一下终端窗口的黑色区域,就能用键盘打字,按 <b>Enter</b> 执行。</p>
-      <h3>四件事先试试</h3>
+      <p>这台电脑<b>打开网页就自动开机</b>。首次开机约 2 分钟,之后从本机快照<b>约 10 秒进桌面</b>。<b>点一下画面可以锁定鼠标</b>(按 Esc 释放),按 <b>Ctrl+Alt+S/L/R</b> 存档/读档/重启。</p>
+      <h3>左侧 Dock:一套真应用</h3>
       <ol>
-        <li>在终端输入 <code>uname -a</code> —— 看看这台机器的"身份证"</li>
-        <li>输入 <code>ls -l</code> —— 列出文件</li>
-        <li>打开左侧 <b>网 联网应用</b>,点"每日名言" —— 从真互联网抓内容</li>
-        <li>用 <code>vi note.txt</code> 写点东西,按 <code>i</code> 编辑,<code>Esc</code> 后 <code>:wq</code> 保存</li>
+        <li><b>🧭 浏览器</b> —— 真网页,可直接逛维基百科、看地图、查天气</li>
+        <li><b>📝 记事本</b> —— 写东西自动存本机,重启不丢</li>
+        <li><b>🧮 计算器 / 🎨 画板 / 🐍 贪吃蛇</b> —— 闲着没事玩</li>
+        <li>底层是 <b>TinyCore 真Linux X11 桌面</b>,点任务栏图标就能在真 Linux 里敲命令</li>
       </ol>
       <h3>联网是怎么回事</h3>
       <p>浏览器给虚拟机插了一张虚拟网卡并自动拿到 IP。你敲的 <code>wget</code> 请求由浏览器代发。受安全规则限制,只能访问开放跨域的公开接口 —— 侧栏 <b>联网应用</b> 里的都是实测能用的。</p>
       <h3>存档</h3>
-      <p>点系统菜单(右上角 ▾)→ 保存存档,会把整机状态存进浏览器。下次打开后进入 存 存档管理 → 读取存档,就能接着玩。想全新开机就不读档。</p>
+      <p>点系统菜单(右上角 ▾)→ 保存存档,会把整机状态存进浏览器。下次打开后进入 💾 存档管理 → 读取存档,就能接着玩。想全新开机就不读档。</p>
       <div class="callout"><b>别怕弄坏</b><br>这里随便折腾都不会坏。卡住了点系统菜单 → 重启系统即可。</div>
     </div>`;
   }
@@ -369,10 +592,10 @@
       <div class="info-card"><span>网络</span><b id="mon-net">检测中…</b></div>
       <h3>一键查看</h3>
       <div class="app-grid">
-        <button class="app-tile" data-mcmd="uname -a"><span class="app-ico">机</span>系统信息</button>
-        <button class="app-tile" data-mcmd="ps"><span class="app-ico">列</span>进程</button>
-        <button class="app-tile" data-mcmd="top"><span class="app-ico">势</span>资源监视</button>
-        <button class="app-tile" data-mcmd="df -h"><span class="app-ico">盘</span>磁盘</button>
+        <button class="app-tile" data-mcmd="uname -a"><span class="app-ico">🖥</span>系统信息</button>
+        <button class="app-tile" data-mcmd="ps"><span class="app-ico">📋</span>进程</button>
+        <button class="app-tile" data-mcmd="top"><span class="app-ico">📈</span>资源监视</button>
+        <button class="app-tile" data-mcmd="df -h"><span class="app-ico">💽</span>磁盘</button>
       </div>
     </div>`;
     const mn=body.querySelector("#mon-net");if(mn)mn.textContent=netReady?"已连接":"未连接";
@@ -386,7 +609,7 @@
       <div class="quota-bar"><div id="quota-fill" class="quota-fill"></div></div>
       <p style="font-size:12px;color:var(--text-faint)">存档存在浏览器里,最多保留一份。删除浏览器数据会清掉存档。</p>
       <div class="save-row">
-        <button class="btn btn-primary" id="btn-save2">存 保存存档</button>
+        <button class="btn btn-primary" id="btn-save2">💾 保存存档</button>
         <button class="btn" id="btn-load2">↺ 读取存档</button>
         <button class="btn btn-danger" id="btn-delete2">删除</button>
       </div>
@@ -404,8 +627,8 @@
   function buildAbout(body){
     body.innerHTML=`<div class="app-pad">
       <h2>关于本机</h2><div class="subtitle">NovaOS · 网页 Linux 桌面</div>
-      <div style="text-align:center;margin:10px 0 22px"><div style="font-size:56px">Linux</div></div>
-      <p style="text-align:center;color:var(--text-dim)">一台真正跑在浏览器里的 Linux 电脑。<br>没有服务器在替你运算 —— 全部都在你自己的设备上。</p>
+      <div style="text-align:center;margin:10px 0 22px"><div style="font-size:56px">🐧</div></div>
+      <p style="text-align:center;color:var(--text-dim)">一台真正跑在浏览器里的 Linux 电脑。<br>底层是 TinyCore X11 真桌面,上面悬浮着浏览器、记事本、画板等一整套日常应用。</p>
       <div class="info-card"><span>系统</span><b>Buildroot Linux 6.8</b></div>
       <div class="info-card"><span>引擎</span><b>v86 (BSD-2)</b></div>
       <div class="info-card"><span>技术</span><b>x86 → WebAssembly JIT</b></div>
@@ -526,7 +749,8 @@
   // ---------- 系统菜单 ----------
   function wirePowerMenu(){
     el.btnPowerMenu.addEventListener("click",e=>{e.stopPropagation();el.powerMenu.hidden=!el.powerMenu.hidden;});
-    document.addEventListener("click",e=>{if(!el.powerMenu.hidden&&!e.target.closest(".power-menu")&&!e.target.closest("#btn-power-menu"))el.powerMenu.hidden=true;});
+    if(el.novaTools)el.novaTools.addEventListener("click",e=>{e.stopPropagation();el.powerMenu.hidden=!el.powerMenu.hidden;});
+    document.addEventListener("click",e=>{if(!el.powerMenu.hidden&&!e.target.closest(".power-menu")&&!e.target.closest("#btn-power-menu")&&!e.target.closest("#nova-tools"))el.powerMenu.hidden=true;});
     el.powerMenu.querySelectorAll("[data-sys]").forEach(b=>b.addEventListener("click",()=>{
       el.powerMenu.hidden=true;
       const s=b.dataset.sys;
@@ -548,7 +772,7 @@
 
   // ---------- 全局键盘 ----------
   document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&!REAL_DESKTOP){if(!el.activities.hidden)toggleActivities(false);el.powerMenu.hidden=true;}
+    if(e.key==="Escape"){if(!el.activities.hidden)toggleActivities(false);el.powerMenu.hidden=true;}
     if(REAL_DESKTOP&&e.ctrlKey&&e.altKey){
       const k=e.key.toLowerCase();
       if(k==="s"){e.preventDefault();saveCurrent();}
@@ -561,7 +785,7 @@
 
   // ---------- 开机动画:内核加载奇观 ----------
   const KERNEL_LINES=[
-    "[    0.000000] Linux version 6.8.0-novaos (gcc 12.2.0) #1 SMP PREEMPT",
+    "[    0.000000] Linux version 6.12.11-tinycore (gcc 14.2.0) #1 SMP PREEMPT",
     "[    0.000000] Command line: BOOT_IMAGE=/vmlinuz tsc=reliable mitigations=off quiet",
     "[    0.000000] KERNEL supported cpus:",
     "[    0.000000]   Intel GenuineIntel",
@@ -638,7 +862,7 @@
     if(readyPromise)readyPromise.then(r=>{readyResult=r;});
     // 阶段1:内核日志滚动(把系统启动时间包在动画里;快速启动时只做短滚屏)
     el.stageKernel.hidden=false;
-    el.bootHint.textContent=fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v1.0 · kernel";
+    el.bootHint.textContent=fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12";
     for(let i=0;i<KERNEL_LINES.length;i++){
       const line=KERNEL_LINES[i];
       klog(line, line.includes("OK")||line.includes("obtained")?"ok":(line.includes("Linux version")?"warn":""));
@@ -689,13 +913,14 @@
     if(!stage)return;
     el.stageKernel.hidden=true;el.stageLogo.hidden=true;
     stage.hidden=false;
-    el.bootHint.textContent="无法启动 · 需要通过 HTTP 打开";
+    el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开";
     stage.innerHTML=`<div style="max-width:640px;text-align:left;font-family:inherit">
-      <div style="font-size:18px;color:#33ff66;margin-bottom:10px">当前是 file:// 直接打开,浏览器安全规则不允许网页虚拟机加载 BIOS / 系统镜像,所以会黑屏。</div>
+      <div style="font-size:34px;margin-bottom:14px">🔒</div>
+      <div style="font-size:18px;color:#33ff66;margin-bottom:10px">当前是 file:// 直接打开,浏览器安全规则不允许网页虚拟机加载 BIOS / 系统镜像,所以黑屏了。</div>
       <div style="font-size:14px;color:#9fdc9f;line-height:1.9">
         <b style="color:#33ff66">解决方法(二选一):</b><br>
-        <b>1. 本地预览:</b>在 web-linux 文件夹里运行 <span style="color:#ffe066">python -m http.server 8000</span>,然后浏览器访问 <span style="color:#ffe066">http://localhost:8000</span><br>
-        <b>2. 已上传网站:</b>直接打开 GitHub Pages / Netlify / B 站 Toy 分配的网页链接,不需要运行命令
+        <b>① 本地预览:</b>在 web-linux 文件夹里运行 <span style="color:#ffe066">python -m http.server 8000</span>,然后浏览器访问 <span style="color:#ffe066">http://localhost:8000</span><br>
+        <b>② 部署后访问:</b>把 web-linux 整个文件夹发布到 Netlify Drop / B 站 Toy,用分配的 http 域名打开即可
       </div>
     </div>`;
   }
@@ -704,11 +929,14 @@
   async function start(){
     // file:// 直接打开时浏览器会拦截系统镜像下载 → 虚拟机起不来,提前给出指引而不是黑屏
     if(location.protocol==="file:"){showFileHelp();return;}
+    // 主机应用层:真 X11 模式下悬浮在 Linux 桌面上方;快速模式下就是整个桌面外壳
+    buildDock();buildActivities();wirePowerMenu();
     if(REAL_DESKTOP){
       document.body.classList.add("real-desktop");
       el.realScreen.hidden=false;
+      el.desktop.hidden=false;   // 透明点击穿透层,承载顶栏/Dock/悬浮窗口
     }else{
-      buildDock();buildDesktopIcons();buildActivities();wirePowerMenu();
+      buildDesktopIcons();
       el.desktop.hidden=false;
       openApp("terminal");
     }
@@ -716,7 +944,7 @@
     let fast=false;
     try{const fb=await getSaveMeta(FAST_KEY);fast=!!(fb&&fb.size>0);}catch(e){}
     // 先建好就绪等待,再立刻开机:动画和系统启动完全并行(后台加载)
-    const readyPromise=waitForSystem(180000);
+    const readyPromise=waitForSystem(420000);
     powerOn(fast,fast?FAST_KEY:SAVE_KEY);
     runBootAnimation(readyPromise,fast).then(async()=>{
       await sleep(600);
