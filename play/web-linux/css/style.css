@@ -84,6 +84,8 @@ body.real-desktop .desktop-icons{display:none!important}
 /* v3:guest 桌面自带 tint2 顶栏 + wbar Dock,主机外壳隐藏,只留一颗悬浮工具按钮 */
 body.real-desktop .gnome-topbar,
 body.real-desktop .dock{display:none!important}
+/* 只留 TinyCore 自带那一套桌面：网页外壳(顶栏/Dock/窗口/活动总览/桌面图标)全部不显示 */
+body.real-desktop .desktop > *:not(.power-menu):not(.nova-fs):not(.nova-tools):not(.toast){display:none!important}
 body.real-desktop .window,
 body.real-desktop .power-menu,
 body.real-desktop .activities,
@@ -105,19 +107,9 @@ body.real-desktop .windows-layer{position:absolute;inset:0}
   cursor:pointer;backdrop-filter:blur(6px);transition:.18s;
 }
 .nova-fs:hover{background:rgba(40,60,100,.9);color:#fff}
-/* 游戏厅快捷按钮：只在博客完整版显示（Toy 版 BLOG_EDITION=false 不加 .blog-full） */
-.nova-arcade{
-  position:fixed;right:16px;bottom:108px;z-index:30;display:none;
-  width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
-  background:rgba(18,22,32,.72);color:#cfd8e8;font-size:18px;line-height:1;
-  cursor:pointer;backdrop-filter:blur(6px);transition:.18s;
-}
-.nova-arcade:hover{background:rgba(40,60,100,.9);color:#fff;transform:scale(1.08)}
-body.real-desktop.blog-full .nova-arcade{display:block;pointer-events:auto}
 body.real-desktop .nova-tools{display:block;pointer-events:auto}
 body.real-desktop .nova-fs{display:block;pointer-events:auto}
 body.real-desktop #power-menu{left:auto;right:16px;top:auto;bottom:62px}
-body.real-desktop .dock{left:10px;top:50%;transform:translateY(-50%);opacity:.92}
 
 /* ============ 桌面(快速模式) ============ */
 .desktop{position:fixed;inset:0;overflow:hidden;
@@ -346,60 +338,3 @@ body.real-desktop .dock{left:10px;top:50%;transform:translateY(-50%);opacity:.92
 .wh-card span{font-size:26px}
 .wh-card:hover{border-color:var(--gnome-accent);background:#1b2a38}
 .wh-note{font-size:11px;color:var(--text-faint);max-width:420px;text-align:center;line-height:1.7}
-
-/* ============ 博客完整版 · 游戏厅 / 芯片音乐 / 俄罗斯方块 / 扫雷 / 主题 / 成就 ============ */
-.pm-badge{margin-left:auto;font-size:10px;background:var(--gnome-accent);color:#fff;border-radius:8px;padding:1px 7px}
-.arcade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.arcade-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;background:#16222e;border:1px solid var(--line);border-radius:12px;color:var(--text);text-align:center;transition:.16s}
-.arcade-tile:hover{border-color:var(--gnome-accent);background:#1e2f40;transform:translateY(-2px)}
-.arcade-ico{font-size:30px}
-.arcade-name{font-size:13.5px;font-weight:600}
-.arcade-desc{font-size:11px;color:var(--text-faint);line-height:1.5}
-/* 芯片音乐 */
-.music-app{display:flex;flex-direction:column;height:100%;background:linear-gradient(160deg,#141d2c,#0d1420);padding:14px;gap:12px}
-.music-head{display:flex;align-items:center;gap:12px}
-.music-note{font-size:36px;color:var(--gnome-accent-2)}
-.music-title{font-size:16px;font-weight:700;letter-spacing:2px}
-.music-sub{font-size:11px;color:var(--text-faint);margin-top:2px}
-.music-tracks{display:flex;flex-direction:column;gap:6px}
-.music-track{padding:9px 12px;text-align:left;background:#16222e;border:1px solid var(--line);border-radius:8px;color:var(--text-dim);font-size:12.5px}
-.music-track:hover,.music-track.on{border-color:var(--gnome-accent);color:var(--text);background:#1c2c3c}
-.music-ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto}
-.music-vol{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
-.music-vol input{width:90px;accent-color:var(--gnome-accent)}
-.music-status{font-size:11px;color:var(--green);margin-left:auto}
-.music-eq{display:flex;align-items:flex-end;gap:3px;height:30px}
-.music-eq span{display:block;width:8px;height:4px;background:linear-gradient(180deg,var(--gnome-accent-2),var(--gnome-accent));border-radius:2px;transition:height .08s}
-/* 俄罗斯方块 */
-.tetris-app{display:flex;flex-direction:column;height:100%;align-items:center;background:#0f1720;padding:10px;gap:8px}
-.tetris-hud{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--text-dim)}
-.tetris-hud b{color:var(--text);font-family:var(--mono)}
-.ts-cv{border:1px solid var(--line);border-radius:6px;max-width:100%;max-height:calc(100% - 80px)}
-/* 扫雷 */
-.mines-app{display:flex;flex-direction:column;height:100%;align-items:center;background:#0f1720;padding:10px;gap:10px}
-.mines-hud{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--text-dim)}
-.mines-hud b{color:var(--red);font-family:var(--mono)}
-.mn-grid{display:grid;grid-template-columns:repeat(9,32px);grid-auto-rows:32px;gap:2px}
-.mn-cell{width:32px;height:32px;border:1px solid var(--line);background:#1c2a38;border-radius:4px;color:var(--text);font-size:14px;font-weight:700;padding:0}
-.mn-cell:hover{background:#28394b}
-.mn-cell.open{background:#0f1720;border-color:#253243}
-.mn-cell.boom{background:#5a1e1e}
-.mn-cell[data-n="1"]{color:#62a0ea}.mn-cell[data-n="2"]{color:#57e389}.mn-cell[data-n="3"]{color:#ff6b6b}
-.mn-cell[data-n="4"]{color:#c77dff}.mn-cell[data-n="5"]{color:#f8c252}
-/* 主题中心 */
-.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
-.theme-card{background:#16222e;border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--text);text-align:center;transition:.16s}
-.theme-card:hover{border-color:var(--gnome-accent);transform:translateY(-2px)}
-.theme-preview{height:74px;border-radius:8px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:8px}
-.tp-bar{position:absolute;top:0;left:0;right:0;height:9px;background:rgba(0,0,0,.35)}
-.tp-dock{position:absolute;bottom:0;left:8px;right:8px;height:9px;background:rgba(255,255,255,.22);border-radius:4px 4px 0 0}
-.theme-name{font-size:12.5px;font-weight:600}
-/* 成就 */
-.ach-progress{height:6px;background:#16222e;border-radius:4px;overflow:hidden;margin:10px 0 14px}
-.ach-progress div{height:100%;background:linear-gradient(90deg,var(--gnome-accent),var(--green))}
-.ach-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.ach-item{display:flex;align-items:center;gap:10px;padding:9px;background:#141e28;border:1px solid var(--line-soft);border-radius:9px;opacity:.5}
-.ach-item.got{opacity:1;border-color:var(--gnome-accent);background:#16283a}
-.ach-ico{font-size:22px;width:28px;text-align:center}
-.ach-name{font-size:12.5px;font-weight:600}
-.ach-desc{font-size:10.5px;color:var(--text-faint);margin-top:2px}
