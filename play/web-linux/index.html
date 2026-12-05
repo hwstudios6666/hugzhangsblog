@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1b2b3a">
 <title>NovaOS · 网页 Linux 桌面</title>
+<meta name="description" content="NovaOS 16:在浏览器里真正开机的一台 Linux 电脑。v86 模拟 x86,跑 TinyCore 16.2 与重做的 Openbox 桌面。">
+<meta name="novaos-version" content="16.2-blog-r2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -38,6 +40,13 @@
     <div class="author-sub">Built with v86 · Powered by Linux</div>
   </div>
   <div class="boot-hint" id="boot-hint">NovaOS Boot Sequence v1.0</div>
+
+  <!-- 镜像下载进度条:真桌面模式下 loading-overlay 不在 DOM,这里始终可见 -->
+  <div class="boot-dl" id="boot-dl" hidden role="progressbar" aria-live="polite"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="系统镜像下载进度">
+    <div class="boot-dl-track"><div class="boot-dl-fill" id="boot-dl-fill"></div></div>
+    <div class="boot-dl-text" id="boot-dl-text">正在下载系统镜像…</div>
+  </div>
 </div>
 
 <!-- ============ 真 X11 桌面 ============ -->
@@ -52,20 +61,20 @@
   <!-- 顶栏 -->
   <header class="gnome-topbar">
     <div class="tb-left">
-      <button id="btn-activities" class="tb-activities" title="活动总览">活动</button>
+      <button id="btn-activities" class="tb-activities" title="活动总览" aria-label="活动总览">活动</button>
     </div>
     <div class="tb-center">
       <span id="tb-clock" class="tb-clock">--:--</span>
       <span id="tb-date" class="tb-date">----/--/--</span>
     </div>
     <div class="tb-right">
-      <span id="tb-net" class="tb-status" title="网络">
+      <span id="tb-net" class="tb-status" title="网络" role="img" aria-label="网络状态">
         <svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 8.5a15 15 0 0120 0M5 12a11 11 0 0114 0M8.5 15.5a6 6 0 017 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>
       </span>
-      <span id="tb-power-icon" class="tb-status" title="电源与系统">
+      <span id="tb-power-icon" class="tb-status" title="电源与系统" role="img" aria-label="电源与系统">
         <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v8M7.2 6.3a8 8 0 109.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </span>
-      <button id="btn-power-menu" class="tb-menu-btn" title="系统菜单">▾</button>
+      <button id="btn-power-menu" class="tb-menu-btn" title="系统菜单" aria-label="系统菜单" aria-haspopup="true">▾</button>
     </div>
   </header>
 
@@ -79,15 +88,15 @@
   <div id="windows" class="windows-layer"></div>
 
   <!-- 系统菜单下拉 -->
-  <div id="power-menu" class="power-menu" hidden>
+  <div id="power-menu" class="power-menu" hidden role="menu" aria-label="系统菜单">
     <div class="pm-head">系统</div>
-    <button class="pm-item" data-sys="about"><span>ⓘ</span> 关于本机</button>
-    <button class="pm-item" data-sys="help"><span>?</span> 使用指南</button>
+    <button class="pm-item" data-sys="about" role="menuitem"><span aria-hidden="true">ⓘ</span> 关于本机</button>
+    <button class="pm-item" data-sys="help" role="menuitem"><span aria-hidden="true">?</span> 使用指南</button>
     <div class="pm-sep"></div>
-    <button class="pm-item" data-sys="save"><span>💾</span> 保存存档</button>
-    <button class="pm-item" data-sys="load"><span>↺</span> 读取存档</button>
-    <button class="pm-item" data-sys="restart"><span>⟳</span> 重启系统</button>
-    <button class="pm-item pm-danger" data-sys="shutdown"><span>⏻</span> 关机</button>
+    <button class="pm-item" data-sys="save" role="menuitem"><span aria-hidden="true">💾</span> 保存存档</button>
+    <button class="pm-item" data-sys="load" role="menuitem"><span aria-hidden="true">↺</span> 读取存档</button>
+    <button class="pm-item" data-sys="restart" role="menuitem"><span aria-hidden="true">⟳</span> 重启系统</button>
+    <button class="pm-item pm-danger" data-sys="shutdown" role="menuitem"><span aria-hidden="true">⏻</span> 关机</button>
   </div>
 
   <!-- 活动总览 -->
@@ -99,10 +108,17 @@
   </div>
 
   <!-- 真桌面模式下的悬浮工具按钮(guest 桌面自带顶栏/Dock,主机外壳不再叠加) -->
-  <button id="nova-tools" class="nova-tools" title="存储 / 重启 / 帮助">⋯</button>
+  <button id="nova-tools" class="nova-tools" title="存储 / 重启 / 帮助" aria-label="存储、重启与帮助">⋯</button>
 
   <!-- 提示条 -->
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+</div>
+
+<!-- 全局存档提示层:真桌面模式下 loading-overlay 不在 DOM,保存/读档时用这个 -->
+<div id="global-busy" class="global-busy" hidden role="status" aria-live="polite">
+  <div class="spinner"></div>
+  <div id="global-busy-title">正在保存存档…</div>
+  <div id="global-busy-detail">打包整机状态</div>
 </div>
 
 <!-- 终端窗口模板内容(JS 会克隆到窗口里) -->

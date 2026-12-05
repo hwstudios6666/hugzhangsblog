@@ -30,7 +30,17 @@
     tbDate: $("tb-date"),
     tbNet: $("tb-net"),
     toast: $("toast"),
+    bootDl: $("boot-dl"),
+    bootDlFill: $("boot-dl-fill"),
+    bootDlText: $("boot-dl-text"),
+    globalBusy: $("global-busy"),
+    globalBusyTitle: $("global-busy-title"),
+    globalBusyDetail: $("global-busy-detail"),
   };
+
+  // ---------- 版本标识(与 index.html 的 meta novaos-version 保持一致) ----------
+  const NOVA_VERSION = "16.2-blog-r2";
+  const NOVA_BUILD = "2026-12-05";
 
   // ---------- 状态 ----------
   const REAL_DESKTOP = new URLSearchParams(location.search).get("mode") !== "fast";
@@ -63,6 +73,26 @@
     while(el.kernelLog.children.length>24)el.kernelLog.removeChild(el.kernelLog.firstChild);
   }
   const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+
+  // ---------- 镜像下载进度条(开机屏内,真桌面模式始终可用) ----------
+  function showBootDl(){ if(el.bootDl)el.bootDl.hidden=false; }
+  function setBootDl(loaded,total){
+    if(!el.bootDl||!el.bootDlFill)return;
+    const pct=total>0?Math.min(100,Math.round(loaded/total*100)):0;
+    el.bootDlFill.style.width=pct+"%";
+    el.bootDl.setAttribute("aria-valuenow",String(pct));
+    if(el.bootDlText)el.bootDlText.textContent="正在下载系统镜像 … "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")";
+  }
+  function hideBootDl(){ if(el.bootDl)el.bootDl.hidden=true; }
+
+  // ---------- 全局存档提示层 ----------
+  function showBusy(title,detail){
+    if(!el.globalBusy)return;
+    if(title&&el.globalBusyTitle)el.globalBusyTitle.textContent=title;
+    if(detail&&el.globalBusyDetail)el.globalBusyDetail.textContent=detail;
+    el.globalBusy.hidden=false;
+  }
+  function hideBusy(){ if(el.globalBusy)el.globalBusy.hidden=true; }
   // ASCII 艺术 NOVAOS(文字拼成)
   const NOVA_ASCII=[
     "  ███╗   ██╗ ██████╗ ██╗   ██╗  █████╗  ██████╗ ███████╗",
@@ -137,10 +167,12 @@
     let xTimeout=null;
     emu.add_listener("download-progress",p=>{
       const pct=Math.round(((p.loaded||0)/(p.total||1))*100);
+      setBootDl(p.loaded||0,p.total||0);
       if(pct!==lastBootPct){lastBootPct=pct;klog("[boot] loading system image ... "+pct+"% ("+fmtSize(p.loaded||0)+" / "+fmtSize(p.total||1)+")");}
     });
     emu.add_listener("download-error",e=>{
       const name=(e&&e.file)||"system image";
+      hideBootDl();
       klog("[boot] FAILED to load "+name+" — 请确认通过 http:// 打开,而不是 file://","err");
       showFileHelp();
     });
@@ -148,6 +180,7 @@
     function onStarted(){
       if(started)return;started=true;
       hideLoading();
+      hideBootDl();
       const led=$("led-power");if(led)led.classList.add("on");
       if(!REAL_DESKTOP){
         setStatus(STATE.ON);
@@ -194,6 +227,7 @@
       },500);
       xTimeout=setTimeout(()=>{
         clearInterval(xiv);
+        hideBootDl();
         setStatus(STATE.ON);setNet(true);
         klog("[boot] display timeout, entering desktop anyway");
       },420000);
@@ -254,13 +288,15 @@
   async function saveCurrent(){
     if(!emulator||saving)return;saving=true;setStatus(STATE.SAVING);
     showLoading("正在保存存档…","打包整机状态",30);
+    showBusy("正在保存存档…","打包整机状态");
     try{
       const buf=await emulator.save_state();
-      if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();setStatus(STATE.ON);saving=false;return;}
+      if(buf.byteLength>SAVE_LIMIT){toast("状态太大("+fmtSize(buf.byteLength)+"),超过上限","err");hideLoading();hideBusy();setStatus(STATE.ON);saving=false;return;}
       showLoading("正在保存存档…","写入本机缓存",80);
-      await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();setStatus(STATE.ON);
+      showBusy("正在保存存档…","写入本机缓存");
+      await writeSave(buf);await refreshSaveUI();await updateSavePanel();hideLoading();hideBusy();setStatus(STATE.ON);
       toast("存档已保存 · "+fmtSize(buf.byteLength),"ok");
-    }catch(e){console.error(e);hideLoading();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
+    }catch(e){console.error(e);hideLoading();hideBusy();setStatus(STATE.ON);toast("保存失败: "+e.message,"err");}
     finally{saving=false;}
   }
   async function loadSave(){const meta=await getSaveMeta();if(!meta||!meta.size){toast("没有存档","err");return;}await powerOn(true);}
@@ -633,6 +669,8 @@
       <div class="info-card"><span>引擎</span><b>v86 (BSD-2)</b></div>
       <div class="info-card"><span>技术</span><b>x86 → WebAssembly JIT</b></div>
       <div class="info-card"><span>网络</span><b>virtio + fetch 后端</b></div>
+      <div class="info-card"><span>版本</span><b>${NOVA_VERSION}</b></div>
+      <div class="info-card"><span>构建</span><b>${NOVA_BUILD}</b></div>
       <div class="callout" style="margin-top:20px"><b>感谢</b><br>基于 copy/v86 开源项目构建。此快速模式使用网页外壳;默认模式则是真 X11 桌面。</div>
     </div>`;
   }
@@ -862,7 +900,9 @@
     if(readyPromise)readyPromise.then(r=>{readyResult=r;});
     // 阶段1:内核日志滚动(把系统启动时间包在动画里;快速启动时只做短滚屏)
     el.stageKernel.hidden=false;
-    el.bootHint.textContent=fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12";
+    el.bootHint.textContent=(fast?"NovaOS Quick Boot · 从本机快照恢复":"NovaOS Boot Sequence v2.0 · kernel 6.12")+" · "+NOVA_VERSION;
+    // 只有完整开机才需要下载 61MB 镜像;快速启动走本机快照,不显示进度条以免卡在 0%
+    if(!fast)showBootDl();
     for(let i=0;i<KERNEL_LINES.length;i++){
       const line=KERNEL_LINES[i];
       klog(line, line.includes("OK")||line.includes("obtained")?"ok":(line.includes("Linux version")?"warn":""));
@@ -911,6 +951,7 @@
   function showFileHelp(){
     const stage=el.stageAuthor;
     if(!stage)return;
+    hideBootDl();
     el.stageKernel.hidden=true;el.stageLogo.hidden=true;
     stage.hidden=false;
     el.bootHint.textContent="⚠ 无法启动 · 需要通过 HTTP 打开";
@@ -920,8 +961,9 @@
       <div style="font-size:14px;color:#9fdc9f;line-height:1.9">
         <b style="color:#33ff66">解决方法(二选一):</b><br>
         <b>① 本地预览:</b>在 web-linux 文件夹里运行 <span style="color:#ffe066">python -m http.server 8000</span>,然后浏览器访问 <span style="color:#ffe066">http://localhost:8000</span><br>
-        <b>② 部署后访问:</b>把 web-linux 整个文件夹发布到 Netlify Drop / B 站 Toy,用分配的 http 域名打开即可
+        <b>② 直接在线打开:</b>访问 <span style="color:#ffe066">https://hwstudios6666.github.io/hugzhangsblog/play/web-linux/</span>,无需本地起服务
       </div>
+      <div style="margin-top:14px;font-size:11px;color:#12632c">NovaOS ${NOVA_VERSION} · build ${NOVA_BUILD}</div>
     </div>`;
   }
 
