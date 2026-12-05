@@ -209,8 +209,11 @@
     let xiv=null;
     let xTimeout=null;
     emu.add_listener("download-progress",p=>{
-      const pct=Math.round(((p.loaded||0)/(p.total||1))*100);
-      if(pct!==lastBootPct){lastBootPct=pct;klog("[boot] loading system image ... "+pct+"% ("+fmtSize(p.loaded||0)+" / "+fmtSize(p.total||1)+")");}
+      // BIOS/wasm 等小文件没有真实总大小(v86 给 1 B)，跳过，别打出一亿百分比
+      const total=Number(p.total)||0, loaded=Number(p.loaded)||0;
+      if(total<=1||loaded>total)return;
+      const pct=Math.round(loaded/total*100);
+      if(pct!==lastBootPct){lastBootPct=pct;klog("[boot] loading system image ... "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");}
     });
     emu.add_listener("download-error",e=>{
       const name=(e&&e.file)||"system image";
