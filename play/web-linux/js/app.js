@@ -141,19 +141,29 @@
       if(!m||!m.parts||!m.parts.length)return null;
       const total=Number(m.size)||m.parts.reduce((s,p)=>s+(p.size||0),0);
       klog("[boot] assembling system image from "+m.parts.length+" parts ...","ok");
-      const blobParts=[];
-      let loaded=0;
-      for(const p of m.parts){
-        let url=typeof p==="string"?p:(p.url||p.name||"");
-        if(!/^(https?:)?\//.test(url)&&url.indexOf("/")<0)url="images/"+url;
-        const r=await fetch(url,{cache:"force-cache"});
-        if(!r.ok)throw new Error("part "+url+" HTTP "+r.status);
-        const b=await r.arrayBuffer();
-        loaded+=b.byteLength;
-        blobParts.push(b);
-        const pct=Math.round(loaded/(total||1)*100);
-        klog("[boot] assembled "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");
+      // 并行下载（5 路），但按清单顺序拼接，保证镜像字节顺序不变。
+      // 串行 fetch 在公网单连接限速下会把 198MB 拖到 20 分钟以上。
+      const blobParts=new Array(m.parts.length);
+      let loaded=0,cursor=0,lastPct=-1;
+      async function worker(){
+        while(true){
+          const i=cursor++;
+          if(i>=m.parts.length)break;
+          const p=m.parts[i];
+          let url=typeof p==="string"?p:(p.url||p.name||"");
+          if(!/^(https?:)?\//.test(url)&&url.indexOf("/")<0)url="images/"+url;
+          const r=await fetch(url,{cache:"force-cache"});
+          if(!r.ok)throw new Error("part "+url+" HTTP "+r.status);
+          const b=await r.arrayBuffer();
+          blobParts[i]=b;
+          loaded+=b.byteLength;
+          const pct=Math.round(loaded/(total||1)*100);
+          if(pct!==lastPct){lastPct=pct;klog("[boot] assembled "+pct+"% ("+fmtSize(loaded)+" / "+fmtSize(total)+")");}
+        }
       }
+      const lanes=Math.min(5,m.parts.length);
+      await Promise.all(Array.from({length:lanes},()=>worker()));
+      for(let i=0;i<blobParts.length;i++)if(!blobParts[i])throw new Error("part "+i+" missing");
       const joined=new Blob(blobParts,{type:"application/octet-stream"});
       // 尺寸对不上 = 分片缺失或远端还留着旧版分片，绝不能把残缺镜像交给 v86：
       // 那样系统能启动到 X11，但壁纸之外的面板/图标/字体包会丢，只剩一张空壁纸。
