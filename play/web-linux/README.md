@@ -39,7 +39,7 @@ python -m http.server 8000
 
 或者整个文件夹丢到 Netlify Drop / GitHub Pages / Vercel（注意 `.wasm` 的 MIME 必须是 `application/wasm`）。
 
-> GitHub Pages 单文件上限 100 MB，所以在线版不放 198 MB 的完整 ISO，改放 `images/TinyCore16-nova.iso.parts.json` + 25 个 `.pNNN` 分片。`js/app.js` 会 fetch 清单、逐片下载、校验总大小后拼成 Blob；本地 zip 里没有清单，自动回退用完整 ISO。
+> GitHub Pages 单文件上限 100 MB，所以在线版不放 198 MB 的完整 ISO，改放 `images/TinyCore16-nova.iso.parts.json` + 25 个 `.pNNN` 分片。`js/app.js` 会 fetch 清单、**5 路并行下载**（按清单顺序拼接，保证字节顺序不变）、校验总大小后拼成 Blob；本地 zip 里没有清单，自动回退用完整 ISO。
 
 ## 系统里装好的软件（都是别人做好的现成包）
 
