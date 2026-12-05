@@ -1,9 +1,29 @@
 {
   "size": 188743680,
-  "chunk": 67108864,
+  "chunk": 8388608,
   "parts": [
     "TinyCore16-nova.iso.p001",
     "TinyCore16-nova.iso.p002",
-    "TinyCore16-nova.iso.p003"
+    "TinyCore16-nova.iso.p003",
+    "TinyCore16-nova.iso.p004",
+    "TinyCore16-nova.iso.p005",
+    "TinyCore16-nova.iso.p006",
+    "TinyCore16-nova.iso.p007",
+    "TinyCore16-nova.iso.p008",
+    "TinyCore16-nova.iso.p009",
+    "TinyCore16-nova.iso.p010",
+    "TinyCore16-nova.iso.p011",
+    "TinyCore16-nova.iso.p012",
+    "TinyCore16-nova.iso.p013",
+    "TinyCore16-nova.iso.p014",
+    "TinyCore16-nova.iso.p015",
+    "TinyCore16-nova.iso.p016",
+    "TinyCore16-nova.iso.p017",
+    "TinyCore16-nova.iso.p018",
+    "TinyCore16-nova.iso.p019",
+    "TinyCore16-nova.iso.p020",
+    "TinyCore16-nova.iso.p021",
+    "TinyCore16-nova.iso.p022",
+    "TinyCore16-nova.iso.p023"
   ]
 }
