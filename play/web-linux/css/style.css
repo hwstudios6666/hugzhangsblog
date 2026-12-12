@@ -65,8 +65,15 @@ button{font-family:inherit;cursor:pointer}
 
 /* ============ 真 X11 全屏画布 ============ */
 .real-screen{
-  position:fixed;inset:0;z-index:10;background:#000;
+  position:fixed;inset:0;z-index:10;
+  /* 4:3 画布两侧不再留纯黑：用与 guest 壁纸同色的渐变 + 模糊壁纸铺底 */
+  background:linear-gradient(140deg,#2b44c8 0%,#7b3fd4 46%,#12667a 100%);
   display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.real-screen::before{
+  content:"";position:absolute;inset:-8%;
+  background:url("../assets/wallpaper-dark.png") center/cover no-repeat;
+  filter:blur(26px) saturate(1.2);transform:scale(1.1);
 }
 .real-screen canvas{
   position:absolute;left:50%;top:50%;display:block;
