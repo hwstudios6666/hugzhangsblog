@@ -51,7 +51,7 @@
   const DB_NAME = "web-linux-saves";
   const STORE = "states";
   const SAVE_KEY = "last";      // 手动存档
-  const FAST_KEY = "fastboot17";  // 自动快照(快速启动用)；UI/镜像升级后作废旧快照
+  const FAST_KEY = "fastboot18";  // 自动快照(快速启动用)；UI/镜像升级后作废旧快照
 
   function fmtSize(b){ if(b<1024)return b+" B"; if(b<1048576)return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function toast(msg,kind){ clearTimeout(toastTimer); el.toast.textContent=msg; el.toast.className="toast"+(kind?" "+kind:""); el.toast.hidden=false; toastTimer=setTimeout(()=>el.toast.hidden=true,3200); }
